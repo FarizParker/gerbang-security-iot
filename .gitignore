@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Data wajah (biometrik) dan model, jangan diunggah
+Python/dataset/
+Python/models/
+Python/backup_*/
+
+# Rahasia: password Wi-Fi
+PlatformIO/SESI14/include/secrets.h
+
+# PlatformIO / editor
+.pio/
+.vscode/

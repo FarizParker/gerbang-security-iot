@@ -1,0 +1,2 @@
+Folder ini disediakan untuk library lokal tambahan jika dibutuhkan.
+Library PubSubClient diunduh otomatis melalui lib_deps pada platformio.ini.

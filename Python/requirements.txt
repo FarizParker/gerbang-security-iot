@@ -1,0 +1,8 @@
+opencv-python==4.10.0.84
+mediapipe==0.10.14
+deepface==0.0.93
+tensorflow==2.15.1
+tf-keras==2.15.0
+numpy==1.26.4
+paho-mqtt==1.6.1
+Pillow
