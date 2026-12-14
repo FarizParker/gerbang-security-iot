@@ -1,5 +1,5 @@
 opencv-python==4.10.0.84
-mediapipe==0.10.14
+mediapipe==0.10.18
 deepface==0.0.93
 tensorflow==2.15.1
 tf-keras==2.15.0

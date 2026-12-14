@@ -59,8 +59,10 @@ TF_THREADS = 2                   # batasi thread TensorFlow agar kamera tidak ke
 GESTURE_EVERY_N_FRAMES = 1       # 1 = setiap frame; naikkan ke 2 jika FPS masih kurang
 
 # ---------------- Gestur & akses ----------------
-GESTURE_STABLE_FRAMES = 4        # sama seperti kode lama
+GESTURE_STABLE_FRAMES = 4        # frame berturut-turut untuk THUMBS_UP (buka gerbang)
+GESTURE_CLOSE_STABLE_FRAMES = 6  # frame berturut-turut untuk OPEN_PALM (tutup gerbang)
 GRANT_COOLDOWN = 3.0             # detik jeda sebelum ACCESS_GRANTED boleh dikirim lagi
+CLOSE_COOLDOWN = 3.0             # detik jeda sebelum GATE_CLOSE boleh dikirim lagi
 SEND_DENIED_TO_ESP32 = True      # kirim ACCESS_DENIED ke gerbang/esp32/command saat wajah tidak dikenal
 DENIED_COOLDOWN = 5.0
 ESP32_RESET_AFTER = 0.0          # >0: kirim GATE_CLOSE ke ESP32 sekian detik setelah GRANTED/DENIED (0 = mati)

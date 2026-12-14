@@ -144,8 +144,9 @@ Hal baru: saat wajah **tidak dikenal**, Python sekarang mengirim `ACCESS_DENIED`
 - [ ] **Dikenali lurus**: wajah menghadap depan -> "Dikenali: <nama>" dalam sekitar 1-2 detik.
 - [ ] **Dikenali menoleh**: tengok pelan ke kiri/kanan sekitar 25-35 derajat dan angkat/tunduk -> tetap "Dikenali".
 - [ ] **Orang lain**: minta teman yang belum terdaftar menghadap kamera -> "Tidak dikenal", event `ANOMALY_UNKNOWN_FACE` muncul di dashboard, LED merah/buzzer ESP32 aktif. Catat nilai `jarak` miliknya dan milik Anda (lihat bagian 9).
-- [ ] **Gestur terkunci**: saat tidak dikenali, jempol ke atas tidak berpengaruh ("GESTUR: LOCKED").
-- [ ] **Gestur aktif**: saat dikenali, jempol ke atas -> `ACCESS_GRANTED` di dashboard dan LED hijau ESP32.
+- [ ] **Gestur terkunci**: saat tidak dikenali, jempol ke atas dan telapak terbuka tidak berpengaruh ("GESTUR: LOCKED").
+- [ ] **Buka gerbang**: saat dikenali, jempol ke atas (tahan sekitar 0,2 detik) -> `ACCESS_GRANTED` di dashboard, LED hijau ESP32, dan jendela kamera menampilkan hint `THUMBS_UP: buka | OPEN_PALM: tutup`.
+- [ ] **Tutup gerbang**: saat masih dikenali, telapak terbuka menghadap kamera (tahan sekitar 0,3 detik) -> event `ACCESS_CLOSED` di dashboard, `GATE_CLOSE` terkirim, LED kuning ESP32.
 - [ ] **Tanpa wajah**: ruangan kosong -> status "Tidak ada wajah" dan TIDAK ada anomali.
 - [ ] **MQTT**: `mosquitto_sub -t "gerbang/#" -v` menampilkan `python/status` tiap detik, `python/event`, `esp32/command`, `esp32/status`.
 - [ ] **Tutup program**: tekan Q; terminal menulis "Program berhenti." dan proses benar-benar selesai.
@@ -166,7 +167,8 @@ Baris debug di jendela kamera menampilkan `yaw`, `pitch`, `jarak`. **`jarak`** a
 | FPS tampilan masih rendah | `GESTURE_EVERY_N_FRAMES = 2`; `CAMERA_WIDTH/HEIGHT = 640/480` (jangan lebih besar); `FACE_CHECK_INTERVAL = 0.6`; `TF_THREADS = 1`; tutup aplikasi berat lain. |
 | Kamera hitam / FPS kamera rendah | `CAMERA_BACKEND = "msmf"` atau `"auto"`; `CAMERA_FOURCC = ""`; perbaiki pencahayaan (kamera menurunkan FPS di tempat gelap). |
 | "Gambar kurang tajam" terus | Bersihkan lensa; turunkan `MIN_SHARPNESS` (mis. 8). |
-| Gerbang ESP32 tidak menutup otomatis | Firmware tidak punya timer. Isi `ESP32_RESET_AFTER = 5.0` agar Python mengirim `GATE_CLOSE` 5 detik kemudian. |
+| Gerbang ESP32 tidak menutup otomatis | Tutup dengan gestur telapak terbuka (`OPEN_PALM`). Bila ingin menutup otomatis juga, isi `ESP32_RESET_AFTER = 5.0` agar Python mengirim `GATE_CLOSE` 5 detik kemudian. |
+| Telapak terbuka tidak terbaca | Pastikan seluruh telapak dan ibu jari terlihat kamera, jarak sekitar 0,5-1 m, dan cahaya cukup. Naikkan/ turunkan `GESTURE_CLOSE_STABLE_FRAMES` (6) bila terlalu sensitif atau terlalu lama. |
 | `ModuleNotFoundError` | Venv belum aktif: jalankan `.venv\Scripts\activate` lalu coba lagi. |
 | Model gagal diunduh | Pastikan internet aktif, jalankan ulang. Berkas tersimpan di `C:\Users\<nama>\.deepface\weights\facenet512_weights.h5`. |
 | pip tidak menemukan `mediapipe==0.10.14` | Ganti baris itu menjadi `mediapipe==0.10.15` (atau 0.10.21). Kode memakai API `mp.solutions` yang sama. |

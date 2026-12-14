@@ -1,2 +1,0 @@
-Header proyek: app_config.h, secrets.h, mqtt_manager.h, dan wifi_manager.h.
-Edit secrets.h untuk SSID, password Wi-Fi, serta IP broker MQTT.
