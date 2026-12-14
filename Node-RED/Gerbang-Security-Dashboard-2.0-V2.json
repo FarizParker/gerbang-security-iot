@@ -66,143 +66,6 @@
         "className": "security-page"
     },
     {
-        "id": "group_admin_form_v2",
-        "type": "ui-group",
-        "name": "Biodata Anggota",
-        "page": "page_admin_v2",
-        "width": "5",
-        "height": "6",
-        "order": 1,
-        "showTitle": true,
-        "className": "gs-flat-group",
-        "visible": "true",
-        "disabled": "false"
-    },
-    {
-        "id": "group_admin_list_v2",
-        "type": "ui-group",
-        "name": "Data Anggota Terdaftar",
-        "page": "page_admin_v2",
-        "width": "12",
-        "height": "7",
-        "order": 3,
-        "showTitle": true,
-        "className": "gs-flat-group",
-        "visible": "true",
-        "disabled": "false"
-    },
-    {
-        "id": "group_admin_info_v2",
-        "type": "ui-group",
-        "name": "Panduan Pendaftaran Wajah",
-        "page": "page_admin_v2",
-        "width": "7",
-        "height": "6",
-        "order": 2,
-        "showTitle": true,
-        "className": "gs-flat-group",
-        "visible": "true",
-        "disabled": "false"
-    },
-    {
-        "id": "group_monitor_cards_v2",
-        "type": "ui-group",
-        "name": "Status Anggota dan Perangkat",
-        "page": "page_monitor_v2",
-        "width": "12",
-        "height": "6",
-        "order": 1,
-        "showTitle": true,
-        "className": "gs-flat-group",
-        "visible": "true",
-        "disabled": "false"
-    },
-    {
-        "id": "group_monitor_anomaly_v2",
-        "type": "ui-group",
-        "name": "Riwayat Anomali dan Aktivitas",
-        "page": "page_monitor_v2",
-        "width": "12",
-        "height": "7",
-        "order": 2,
-        "showTitle": true,
-        "className": "gs-flat-group",
-        "visible": "true",
-        "disabled": "false"
-    },
-    {
-        "id": "form_register_member_v2",
-        "type": "ui-form",
-        "z": "tab_security_v2",
-        "name": "Form Pendaftaran Anggota",
-        "group": "group_admin_form_v2",
-        "label": "Isi data anggota yang akan didaftarkan",
-        "order": 1,
-        "width": 5,
-        "height": 5,
-        "options": [
-            {
-                "label": "Nama anggota",
-                "key": "nama",
-                "type": "text",
-                "required": true,
-                "rows": null
-            },
-            {
-                "label": "ID / NIM anggota",
-                "key": "id_anggota",
-                "type": "text",
-                "required": true,
-                "rows": null
-            }
-        ],
-        "formValue": {
-            "nama": "",
-            "id_anggota": ""
-        },
-        "payload": "",
-        "submit": "Kirim Pendaftaran",
-        "cancel": "Bersihkan",
-        "resetOnSubmit": true,
-        "topic": "topic",
-        "topicType": "msg",
-        "splitLayout": "",
-        "className": "security-clean-widget",
-        "x": 180,
-        "y": 140,
-        "wires": [
-            [
-                "function_register_member_v2"
-            ]
-        ]
-    },
-    {
-        "id": "function_register_member_v2",
-        "type": "function",
-        "z": "tab_security_v2",
-        "name": "Validasi dan kirim permintaan pendaftaran",
-        "func": "const data = msg.payload || {};\nconst nama = String(data.nama || '').trim();\nconst id = String(data.id_anggota || '').trim();\nif (!nama || !id) { node.warn('Nama dan ID anggota wajib diisi.'); return null; }\nconst members = flow.get('anggota_security') || [];\nif (members.some(x => x.id_anggota.toLowerCase() === id.toLowerCase())) { node.warn('ID anggota sudah terdaftar pada daftar dashboard.'); return null; }\nconst item = { nama, id_anggota: id, status: 'Permintaan dikirim', waktu: new Date().toLocaleString('id-ID'), ts: Date.now() };\nmembers.push(item);\nflow.set('anggota_security', members);\nmsg.payload = JSON.stringify({ command: 'register_member', nama: nama, id_anggota: id, requested_at: new Date().toISOString() });\nmsg.topic = 'gerbang/admin/register';\nreturn [msg, { payload: members.map(x => ({ nama: x.nama, id_anggota: x.id_anggota, status: x.status, waktu: x.waktu })) }, { payload: 'Permintaan pendaftaran untuk ' + nama + ' (' + id + ') dikirim ke Python melalui MQTT. Ikuti instruksi pada jendela kamera Python (depan, kiri, kanan, atas, bawah).' }];",
-        "outputs": 3,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 480,
-        "y": 140,
-        "wires": [
-            [
-                "mqtt_register_out_v2"
-            ],
-            [
-                "table_members_v2"
-            ],
-            [
-                "text_admin_info_v2"
-            ]
-        ]
-    },
-    {
         "id": "mqtt_register_out_v2",
         "type": "mqtt out",
         "z": "tab_security_v2",
@@ -219,201 +82,6 @@
         "x": 800,
         "y": 100,
         "wires": []
-    },
-    {
-        "id": "table_members_v2",
-        "type": "ui-table",
-        "z": "tab_security_v2",
-        "group": "group_admin_list_v2",
-        "name": "Tabel Anggota",
-        "label": "Anggota terdaftar (sinkron dengan dataset Python)",
-        "order": 1,
-        "width": 12,
-        "height": 4,
-        "maxrows": 20,
-        "passthru": false,
-        "autocols": false,
-        "showSearch": false,
-        "deselect": true,
-        "selectionType": "none",
-        "columns": [
-            {
-                "key": "nama",
-                "label": "Nama",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            },
-            {
-                "key": "id_anggota",
-                "label": "ID / NIM",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            },
-            {
-                "key": "status",
-                "label": "Status",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            },
-            {
-                "key": "waktu",
-                "label": "Waktu",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            }
-        ],
-        "mobileBreakpoint": "sm",
-        "mobileBreakpointType": "defaults",
-        "action": "replace",
-        "className": "security-clean-widget",
-        "x": 800,
-        "y": 180,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "text_admin_info_v2",
-        "type": "ui-text",
-        "z": "tab_security_v2",
-        "group": "group_admin_info_v2",
-        "name": "Status Pendaftaran",
-        "label": "Status terakhir",
-        "order": 2,
-        "width": 7,
-        "height": 2,
-        "format": "{{msg.payload}}",
-        "layout": "col-left",
-        "style": false,
-        "font": "",
-        "fontSize": 15,
-        "color": "#173b68",
-        "wrapText": true,
-        "className": "security-clean-widget gs-status-chip",
-        "x": 800,
-        "y": 240,
-        "wires": []
-    },
-    {
-        "id": "text_monitor_face_v2",
-        "type": "ui-text",
-        "z": "tab_security_v2",
-        "group": "group_monitor_cards_v2",
-        "name": "Status Wajah",
-        "label": "Pengenalan wajah",
-        "order": 1,
-        "width": 4,
-        "height": 2,
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "font": "",
-        "fontSize": 18,
-        "color": "#173b68",
-        "wrapText": true,
-        "className": "gs-status-chip",
-        "x": 850,
-        "y": 380,
-        "wires": []
-    },
-    {
-        "id": "text_monitor_gesture_v2",
-        "type": "ui-text",
-        "z": "tab_security_v2",
-        "group": "group_monitor_cards_v2",
-        "name": "Status Gestur",
-        "label": "Gestur tangan",
-        "order": 2,
-        "width": 4,
-        "height": 2,
-        "format": "{{msg.payload}}",
-        "layout": "row-spread",
-        "style": false,
-        "font": "",
-        "fontSize": 18,
-        "color": "#173b68",
-        "wrapText": true,
-        "className": "gs-status-chip",
-        "x": 850,
-        "y": 440,
-        "wires": []
-    },
-    {
-        "id": "text_monitor_gate_v2",
-        "type": "ui-template",
-        "z": "tab_security_v2",
-        "group": "group_monitor_cards_v2",
-        "page": "",
-        "ui": "",
-        "name": "Status Gerbang dan ESP32 (visual)",
-        "order": 3,
-        "width": "4",
-        "height": 2,
-        "head": "",
-        "format": "<template>\n<div class=\"gchip\" :class=\"gateState\">\n <div class=\"gicon\" aria-hidden=\"true\">\n  <svg viewBox=\"0 0 96 72\">\n   <rect class=\"post\" x=\"2\" y=\"4\" width=\"8\" height=\"62\" rx=\"3\"/>\n   <rect class=\"post\" x=\"86\" y=\"4\" width=\"8\" height=\"62\" rx=\"3\"/>\n   <rect class=\"post\" x=\"2\" y=\"4\" width=\"92\" height=\"8\" rx=\"4\"/>\n   <g class=\"door door-l\">\n    <rect x=\"10\" y=\"14\" width=\"38\" height=\"52\" rx=\"2\"/>\n    <path d=\"M16 14v52M22 14v52M28 14v52M34 14v52M40 14v52M46 14v52\"/>\n   </g>\n   <g class=\"door door-r\">\n    <rect x=\"48\" y=\"14\" width=\"38\" height=\"52\" rx=\"2\"/>\n    <path d=\"M52 14v52M58 14v52M64 14v52M70 14v52M76 14v52M82 14v52\"/>\n   </g>\n  </svg>\n </div>\n <div class=\"gtext\"><small>STATUS GERBANG / ESP32</small><b>{{ msg.payload || 'Menunggu data gerbang' }}</b></div>\n</div>\n</template>\n<style>\n.gchip{height:100%;box-sizing:border-box;display:flex;align-items:center;gap:12px;background:#f7fbfa;border:1px solid #e2efeb;border-radius:12px;padding:8px 14px;overflow:hidden;transition:background .3s,border-color .3s}\n.gicon{flex:0 0 72px;height:54px;display:grid;place-items:center;color:#2b6f66;transition:color .3s}\n.gicon svg{width:72px;height:54px;overflow:hidden;display:block}\n.gicon rect,.gicon path{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round}\n.gicon .post{fill:currentColor;stroke:none}\n.gicon .door{transform-box:fill-box;transition:transform .45s ease;will-change:transform}\n.gicon .door-l{transform-origin:left center}\n.gicon .door-r{transform-origin:right center}\n.gtext{display:flex;flex-direction:column;min-width:0;gap:2px}\n.gtext small{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6b858b;white-space:nowrap}\n.gtext b{font-size:15px;font-weight:800;color:#1c6f60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n.gchip.is-closed .gicon{color:#3d7f90}\n.gchip.is-closed .gtext b{color:#2f6b7a}\n.gchip.is-open{background:#eefaf4;border-color:#bfe8d7}\n.gchip.is-open .gicon{color:#1f9d74}\n.gchip.is-open .gtext b{color:#178a63}\n.gchip.is-open .door-l,.gchip.is-open .door-r{transform:scaleX(.3)}\n.gchip.is-alert{background:#fdf1ef;border-color:#f3c9c2}\n.gchip.is-alert .gicon{color:#c0574a}\n.gchip.is-alert .gtext b{color:#b5453a}\n.gchip.is-waiting .gicon{color:#7f979c}\n.gchip.is-waiting .gtext b{color:#627d84}\n@media(max-width:700px){.gicon{display:none}}\n</style>\n<script>\nexport default {\n  computed: {\n    gateState () {\n      const text = String((this.msg && this.msg.payload) || '').toLowerCase()\n      if (text.includes('terbuka')) return 'is-open'\n      if (text.includes('tertutup')) return 'is-closed'\n      if (text.includes('peringatan') || text.includes('alert')) return 'is-alert'\n      return 'is-waiting'\n    }\n  }\n}\n</script>",
-        "storeOutMessages": true,
-        "passthru": true,
-        "resendOnRefresh": true,
-        "templateScope": "local",
-        "className": "gs-gate-chip",
-        "x": 850,
-        "y": 500,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "table_anomaly_v2",
-        "type": "ui-table",
-        "z": "tab_security_v2",
-        "group": "group_monitor_anomaly_v2",
-        "name": "Tabel Anomali",
-        "label": "Pesan anomali dan aktivitas terbaru dari MQTT",
-        "order": 1,
-        "width": 12,
-        "height": 8,
-        "maxrows": 25,
-        "passthru": false,
-        "autocols": false,
-        "showSearch": false,
-        "deselect": true,
-        "selectionType": "none",
-        "columns": [
-            {
-                "key": "waktu",
-                "label": "Waktu",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            },
-            {
-                "key": "topik",
-                "label": "Topik",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            },
-            {
-                "key": "kejadian",
-                "label": "Kejadian",
-                "type": "text",
-                "align": "left",
-                "width": "auto"
-            }
-        ],
-        "mobileBreakpoint": "sm",
-        "mobileBreakpointType": "defaults",
-        "action": "replace",
-        "className": "security-clean-widget",
-        "x": 850,
-        "y": 620,
-        "wires": [
-            []
-        ]
     },
     {
         "id": "mqtt_in_security_v2",
@@ -441,8 +109,8 @@
         "type": "function",
         "z": "tab_security_v2",
         "name": "Baca status dan catat anomali",
-        "func": "let p = msg.payload;\nif (Buffer.isBuffer(p)) p = p.toString();\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = { message: p }; } }\nif (!p || typeof p !== 'object') p = { message: String(p) };\nconst topic = String(msg.topic || '');\nconst now = () => new Date().toLocaleString('id-ID');\n// Output: 0 wajah | 1 gestur | 2 gerbang | 3 riwayat | 4 kartu anggota | 5 info pendaftaran | 6 tabel anggota (admin)\nconst out = [null, null, null, null, null, null, null];\nconst same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();\nconst getMembers = () => flow.get('anggota_security') || [];\nfunction setMembers(list) {\n  flow.set('anggota_security', list);\n  out[4] = { payload: list.map(x => ({ nama: x.nama, id_anggota: x.id_anggota, status: x.status || 'Terdaftar' })) };\n  out[6] = { payload: list.map(x => ({ nama: x.nama, id_anggota: x.id_anggota, status: x.status || 'Terdaftar', waktu: x.waktu || '' })) };\n}\nfunction addHistory(text) {\n  let history = flow.get('security_history') || [];\n  history.unshift({ waktu: now(), topik: topic, kejadian: text });\n  flow.set('security_history', history.slice(0, 25));\n  out[3] = { payload: flow.get('security_history') };\n}\n\nif (/\\/python\\/status$/.test(topic)) {\n  const face = String(p.face_status || 'Menunggu data wajah');\n  out[0] = { payload: face + (p.name && face.indexOf(String(p.name)) < 0 ? ' — ' + p.name : '') };\n  out[1] = { payload: String(p.gesture_status || 'Menunggu data gestur') };\n  // Status gerbang terakhir (ESP32) atau status logis dari Python.\n  const esp32Text = flow.get('esp32_status_security');\n  out[2] = { payload: esp32Text || ((p.gate_status || 'Tertutup') + ' • ESP32 belum terhubung') };\n} else if (/\\/python\\/event$/.test(topic)) {\n  const ev = String(p.event || p.type || p.anomaly || p.message || '');\n  addHistory((ev || JSON.stringify(p)) + (p.name ? ' — ' + p.name : ''));\n} else if (/\\/esp32\\/status$/.test(topic)) {\n  const gate = String(p.gate_status || p.access_status || p.esp32_status || p.status || 'Menunggu data gerbang / ESP32');\n  const gateMap = { OPEN: 'Terbuka', CLOSED: 'Tertutup', ALERT: 'Peringatan', WAITING: 'Siaga' };\n  const gateText = (gateMap[gate.toUpperCase()] || gate) + (p.device ? ' • ' + p.device : '');\n  flow.set('esp32_status_security', gateText);\n  out[2] = { payload: gateText };\n  if (/alert|anomali|denied/i.test(gate)) addHistory('ESP32: ' + gate);\n} else if (/\\/admin\\/members$/.test(topic)) {\n  const auth = Array.isArray(p.members) ? p.members : [];\n  const prev = getMembers();\n  const next = auth.map(m => {\n    const old = prev.find(x => same(x.id_anggota, m.id_anggota));\n    return { nama: m.nama, id_anggota: m.id_anggota, status: 'Terdaftar (' + m.samples + ' sampel)', waktu: (old && old.waktu) || p.updated || '' };\n  });\n  // Pertahankan permintaan yang masih berjalan (kurang dari 10 menit).\n  prev.forEach(x => {\n    if (/^(Permintaan|Mendaftarkan)/.test(x.status || '') && x.ts && (Date.now() - x.ts) < 600000 && !next.some(n => same(n.id_anggota, x.id_anggota))) next.push(x);\n  });\n  setMembers(next);\n} else if (/\\/admin\\/register\\/status$/.test(topic)) {\n  const list = getMembers();\n  const idx = list.findIndex(x => same(x.id_anggota, p.id_anggota));\n  if (p.status === 'in_progress') {\n    if (idx >= 0) { list[idx].status = 'Mendaftarkan ' + p.collected + '/' + p.total; setMembers(list); }\n    out[5] = { payload: 'Mendaftarkan ' + p.nama + ' — ' + (p.instruction || 'memproses') + ' (' + p.collected + '/' + p.total + '). Ikuti instruksi pada jendela kamera Python.' };\n  } else if (p.status === 'success') {\n    const st = 'Terdaftar (' + p.samples + ' sampel)';\n    if (idx >= 0) list[idx].status = st; else list.push({ nama: p.nama, id_anggota: p.id_anggota, status: st, waktu: now() });\n    setMembers(list);\n    out[5] = { payload: 'Pendaftaran ' + p.nama + ' berhasil (' + p.samples + ' sampel dari beberapa sudut).' };\n  } else {\n    if (idx >= 0 && /^(Permintaan|Mendaftarkan)/.test(list[idx].status || '')) { list.splice(idx, 1); setMembers(list); }\n    out[5] = { payload: (p.status === 'cancelled' ? 'Pendaftaran dibatalkan.' : 'Pendaftaran gagal: ' + (p.reason || 'alasan tidak diketahui')) };\n  }\n} else if (/\\/admin\\/delete\\/status$/.test(topic)) {\n  if (p.status === 'success') {\n    setMembers(getMembers().filter(x => !same(x.id_anggota, p.id_anggota)));\n    out[5] = { payload: 'Anggota ' + (p.nama || p.id_anggota) + ' dihapus dari pengenalan. Foto dicadangkan, tidak dihapus permanen.' };\n  } else {\n    out[5] = { payload: 'Hapus anggota gagal: ' + (p.reason || 'alasan tidak diketahui') };\n  }\n}\n// Topik lain (gema perintah admin/register, admin/delete, esp32/command) diabaikan.\nreturn out;",
-        "outputs": 7,
+        "func": "let p = msg.payload;\nif (Buffer.isBuffer(p)) p = p.toString();\nif (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = { message: p }; } }\nif (!p || typeof p !== 'object') p = { message: String(p) };\nconst topic = String(msg.topic || '');\nconst now = () => new Date().toLocaleString('id-ID');\nconst same = (a, b) => String(a || '').toLowerCase() === String(b || '').toLowerCase();\nconst getMembers = () => flow.get('anggota_security') || [];\n\nfunction buildState(infoMsg) {\n  return {\n    payload: {\n      kind: 'state',\n      mqtt_online: true,\n      camera_online: Boolean(flow.get('camera_online_security')),\n      camera_fps: flow.get('camera_fps_security') || 0,\n      esp32_online: Boolean(flow.get('esp32_online_security')),\n      face_status: flow.get('face_status_security') || 'Menunggu data wajah',\n      gesture_status: flow.get('gesture_status_security') || 'Menunggu data gestur',\n      gate_status: flow.get('gate_status_security') || flow.get('esp32_status_security') || 'Tertutup',\n      members: getMembers().map(x => ({\n        nama: x.nama,\n        id_anggota: x.id_anggota,\n        jabatan: x.jabatan || '',\n        no_hp: x.no_hp || '',\n        catatan: x.catatan || '',\n        foto_profil: x.foto_profil || '',\n        status: x.status || 'Terdaftar',\n        waktu: x.waktu || ''\n      })),\n      history: flow.get('security_history') || [],\n      info: infoMsg !== undefined ? infoMsg : (flow.get('admin_info_security') || '')\n    }\n  };\n}\n\nif (p.kind === 'request_state') {\n  const st = buildState();\n  return [st, st];\n}\n\nlet infoUpdate = undefined;\n\nfunction addHistory(text) {\n  let history = flow.get('security_history') || [];\n  history.unshift({ waktu: now(), topik: topic, kejadian: text });\n  flow.set('security_history', history.slice(0, 25));\n}\n\nif (/\\/python\\/status$/.test(topic)) {\n  const face = String(p.face_status || 'Menunggu data wajah');\n  const unknownFace = String(p.state || '').toUpperCase() === 'UNKNOWN' || /tidak\\s*dikenal|belum\\s*ada\\s*wajah|menunggu/i.test(face);\n  flow.set('face_status_security', face + (p.name && face.indexOf(String(p.name)) < 0 ? ' — ' + p.name : ''));\n  flow.set('gesture_status_security', String(p.gesture_status || 'Menunggu data gestur'));\n  if (unknownFace) {\n    flow.set('gate_status_security', 'Tertutup');\n    flow.set('esp32_status_security', 'Tertutup');\n  } else {\n    flow.set('gate_status_security', String(p.gate_status || 'Tertutup'));\n  }\n  flow.set('camera_online_security', String(p.camera_status || '').toUpperCase() === 'ONLINE');\n  flow.set('camera_fps_security', Number(p.camera_fps || 0));\n} else if (/\\/python\\/event$/.test(topic)) {\n  const ev = String(p.event || p.type || p.anomaly || p.message || '');\n  addHistory((ev || JSON.stringify(p)) + (p.name ? ' — ' + p.name : ''));\n  if (/ACCESS_GRANTED/i.test(ev)) {\n    flow.set('gate_status_security', 'Terbuka');\n  } else if (/ACCESS_CLOSED/i.test(ev)) {\n    flow.set('gate_status_security', 'Tertutup');\n  } else if (/ANOMALY_UNKNOWN_FACE/i.test(ev)) {\n    flow.set('gate_status_security', 'Tertutup');\n    flow.set('esp32_status_security', 'Tertutup');\n  }\n} else if (/\\/esp32\\/status$/.test(topic)) {\n  const gate = String(p.gate_status || p.access_status || p.esp32_status || p.status || 'Tertutup');\n  const gateMap = { OPEN: 'Terbuka', CLOSED: 'Tertutup', ALERT: 'Tertutup', WAITING: 'Tertutup' };\n  const gateText = (gateMap[gate.toUpperCase()] || gate) + (p.device ? ' • ' + p.device : '');\n  flow.set('esp32_online_security', true);\n  flow.set('esp32_status_security', gateText);\n  if (/alert|anomali|denied/i.test(gate)) addHistory('ESP32: ' + gate);\n} else if (/\\/admin\\/members$/.test(topic)) {\n  const auth = Array.isArray(p.members) ? p.members : [];\n  const prev = getMembers();\n  const next = auth.map(m => {\n    const old = prev.find(x => same(x.id_anggota, m.id_anggota));\n    return {\n      nama: m.nama,\n      id_anggota: m.id_anggota,\n      jabatan: (old && old.jabatan) || '',\n      no_hp: (old && old.no_hp) || '',\n      catatan: (old && old.catatan) || '',\n      foto_profil: (old && old.foto_profil) || '',\n      status: 'Terdaftar (' + m.samples + ' sampel)',\n      waktu: (old && old.waktu) || p.updated || ''\n    };\n  });\n  prev.forEach(x => {\n    if (/^(Permintaan|Mendaftarkan)/.test(x.status || '') && x.ts && (Date.now() - x.ts) < 600000 && !next.some(n => same(n.id_anggota, x.id_anggota))) next.push(x);\n  });\n  flow.set('anggota_security', next);\n} else if (/\\/admin\\/register\\/status$/.test(topic)) {\n  const list = getMembers();\n  const idx = list.findIndex(x => same(x.id_anggota, p.id_anggota));\n  if (p.status === 'in_progress') {\n    if (idx >= 0) { list[idx].status = 'Mendaftarkan ' + p.collected + '/' + p.total; flow.set('anggota_security', list); }\n    infoUpdate = 'Mendaftarkan ' + p.nama + ' — ' + (p.instruction || 'memproses') + ' (' + p.collected + '/' + p.total + ').';\n  } else if (p.status === 'success') {\n    const st = 'Terdaftar (' + p.samples + ' sampel)';\n    if (idx >= 0) list[idx].status = st; else list.push({ nama: p.nama, id_anggota: p.id_anggota, status: st, waktu: now() });\n    flow.set('anggota_security', list);\n    infoUpdate = 'Pendaftaran ' + p.nama + ' berhasil (' + p.samples + ' sampel).';\n  } else {\n    if (idx >= 0 && /^(Permintaan|Mendaftarkan)/.test(list[idx].status || '')) { list.splice(idx, 1); flow.set('anggota_security', list); }\n    infoUpdate = p.status === 'cancelled' ? 'Pendaftaran dibatalkan.' : 'Pendaftaran gagal: ' + (p.reason || 'alasan tidak diketahui');\n  }\n  flow.set('admin_info_security', infoUpdate);\n} else if (/\\/admin\\/delete\\/status$/.test(topic)) {\n  if (p.status === 'success') {\n    flow.set('anggota_security', getMembers().filter(x => !same(x.id_anggota, p.id_anggota)));\n    infoUpdate = 'Anggota ' + (p.nama || p.id_anggota) + ' dihapus dari pengenalan.';\n  } else {\n    infoUpdate = 'Hapus anggota gagal: ' + (p.reason || 'alasan tidak diketahui');\n  }\n  flow.set('admin_info_security', infoUpdate);\n} else {\n  return [null, null];\n}\n\nconst st = buildState(infoUpdate);\nreturn [st, st];\n",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
@@ -452,25 +120,10 @@
         "y": 500,
         "wires": [
             [
-                "text_monitor_face_v2"
+                "template_monitor_hero_v3"
             ],
             [
-                "text_monitor_gesture_v2"
-            ],
-            [
-                "text_monitor_gate_v2"
-            ],
-            [
-                "table_anomaly_v2"
-            ],
-            [
-                "template_member_cards_ref"
-            ],
-            [
-                "text_admin_info_v2"
-            ],
-            [
-                "table_members_v2"
+                "template_admin_hero_v3"
             ]
         ]
     },
@@ -515,9 +168,9 @@
         "type": "ui-group",
         "name": "Gerbang Security • Admin",
         "page": "page_admin_v2",
-        "width": "12",
+        "width": 12,
         "height": "4",
-        "order": 0,
+        "order": 1,
         "showTitle": false,
         "className": "",
         "visible": "true",
@@ -528,9 +181,9 @@
         "type": "ui-group",
         "name": "Gerbang Security • Monitoring",
         "page": "page_monitor_v2",
-        "width": "12",
+        "width": 12,
         "height": "4",
-        "order": 0,
+        "order": 1,
         "showTitle": false,
         "className": "",
         "visible": "true",
@@ -543,12 +196,12 @@
         "group": "group_admin_hero_v3",
         "page": "",
         "ui": "",
-        "name": "Header Admin • Desain Referensi",
+        "name": "Admin • Manajemen Anggota",
         "order": 1,
         "width": "12",
         "height": 6,
         "head": "",
-        "format": "<template>\n<section class=\"ref-head admin-head\">\n <div><div class=\"ref-kicker\"><span class=\"ref-dot\"></span> SMART ACCESS CONTROL • ADMINISTRATOR</div>\n <h1>Admin <em>Dashboard</em></h1>\n <p>Kelola anggota yang diizinkan menggunakan sistem pengenalan wajah dan gestur tangan.</p>\n <div class=\"ref-pills\"><span>DATA ANGGOTA</span><span>PENDAFTARAN WAJAH</span><span>SECURITY SYSTEM</span></div></div>\n <div class=\"ref-illustration\"><div class=\"ref-camera\"><div class=\"ref-camtop\"><b>ENROLLMENT CAMERA</b><span>● {{ streamError ? 'OFFLINE' : 'LIVE' }}</span></div><div class=\"ref-face\"><template v-if=\"streamError\"><i></i><b></b><span></span></template><img v-else class=\"ref-live\" :src=\"streamUrl\" @error=\"onStreamError\" alt=\"Pratinjau kamera\"></div><small>{{ streamError ? 'PRATINJAU OFFLINE • JALANKAN PYTHON' : 'PRATINJAU LANGSUNG • KAMERA PENDAFTARAN' }}</small></div></div>\n <div class=\"gs-live-clock\">{{ clockText }} <span>• SISTEM AKTIF</span></div>\n</section>\n</template>\n<style>\n.ref-head{box-sizing:border-box;width:100%;min-height:178px;padding:25px 30px;border-radius:17px;background:linear-gradient(110deg,#fff 0%,#f4fbf9 62%,#e9f7f3 100%);border:1px solid #dcece7;box-shadow:0 8px 25px rgba(27,73,78,.06);display:flex;align-items:center;justify-content:space-between;gap:20px;color:#19394a}\n.ref-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#218b78}.ref-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25b889;margin-right:7px;box-shadow:0 0 0 4px #dff5ed}\n.ref-head h1{font-size:clamp(25px,3vw,36px);font-weight:800;line-height:1.1;margin:13px 0 8px;color:#17364a}.ref-head h1 em{font-style:normal;color:#20977f}.ref-head p{margin:0;color:#657d86;font-size:13px;max-width:560px}.ref-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}.ref-pills span{font-size:8px;letter-spacing:1px;font-weight:800;padding:7px 10px;border-radius:20px;background:#e5f5f0;color:#277c6d;border:1px solid #ccebe1}\n.ref-illustration{display:flex;align-items:center;gap:12px}.ref-camera{width:240px;padding:9px;border:1px solid #d7e9e4;background:#fff;border-radius:12px;box-shadow:0 5px 15px #163b4b10}.ref-camtop{display:flex;justify-content:space-between;font-size:7px;letter-spacing:.5px;color:#6b858b}.ref-camtop span{color:#219b79}.ref-face{height:165px;margin:8px 0;background:linear-gradient(145deg,#e1f0ef,#c5deda);border-radius:7px;position:relative;overflow:hidden}.ref-face:before{content:'';position:absolute;inset:8px;border:1px dashed #5c9b91}.ref-face i{position:absolute;top:12px;left:calc(50% - 13px);width:26px;height:28px;border-radius:50%;background:#678f91}.ref-face b{position:absolute;top:42px;left:calc(50% - 29px);width:58px;height:44px;border-radius:28px 28px 0 0;background:#678f91}.ref-face span{position:absolute;inset:4px 25px;border-left:1px solid #29a889;border-right:1px solid #29a889}.ref-live{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0f2a33}.ref-camera small{font-size:7px;color:#789197;letter-spacing:.4px}.ref-gate{width:125px;padding:8px;border-radius:12px;background:#f2faf7;border:1px solid #d8ece5;text-align:center}.ref-gate svg{width:100%;height:92px}.ref-gate b{font-size:9px;letter-spacing:1.5px;color:#245b62}\n@media(max-width:700px){.ref-head{padding:20px;align-items:flex-start}.ref-illustration{display:none}.ref-head p{font-size:12px}}\n\n/* ===== MOTION & COLOR PACK • GERBANG SECURITY ===== */\n.ref-head{position:relative;overflow:hidden;isolation:isolate;animation:gs-rise .75s cubic-bezier(.2,.8,.2,1) both}\n.ref-head:before{content:\"\";position:absolute;inset:-60% auto -60% -35%;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:rotate(18deg);animation:gs-shine 8s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-head:after{content:\"\";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-150px;background:radial-gradient(circle,rgba(65,201,166,.24),transparent 68%);animation:gs-breathe 5s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-kicker{animation:gs-fade .8s .12s both}\n.ref-dot{box-shadow:0 0 0 0 rgba(39,190,140,.7);animation:gs-pulse 2s infinite}\n.ref-head h1{animation:gs-rise .8s .12s both}\n.ref-head p{animation:gs-rise .8s .2s both}\n.ref-pills span{transition:transform .25s,box-shadow .25s,background .25s;animation:gs-rise .7s both}\n.ref-pills span:nth-child(2){animation-delay:.08s}.ref-pills span:nth-child(3){animation-delay:.16s}\n.ref-pills span:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,100,90,.16);background:#dff8ee}\n.ref-illustration{animation:gs-float 5s ease-in-out infinite}\n.ref-camera{transition:transform .3s,box-shadow .3s;box-shadow:0 12px 30px rgba(12,55,65,.10)}\n.ref-camera:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 18px 36px rgba(12,55,65,.18)}\n.ref-face{animation:gs-camera-glow 3s ease-in-out infinite}\n.ref-gate{transition:transform .3s,box-shadow .3s;box-shadow:0 8px 20px rgba(12,55,65,.08)}\n.ref-gate:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 16px 28px rgba(12,55,65,.16)}\n.ref-gate svg path:nth-of-type(2){stroke-dasharray:8 5;animation:gs-gate-scan 4s linear infinite}\n.member-card{animation:gs-rise .55s both;transition:transform .25s,box-shadow .25s,border-color .25s}\n.member-card:nth-child(2){animation-delay:.07s}.member-card:nth-child(3){animation-delay:.14s}.member-card:nth-child(4){animation-delay:.21s}.member-card:nth-child(5){animation-delay:.28s}.member-card:nth-child(6){animation-delay:.35s}\n.member-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(17,90,80,.13);border-color:#8ed9c1}\n.member-avatar{transition:transform .25s,box-shadow .25s}\n.member-card:hover .member-avatar{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 0 5px rgba(46,190,150,.12)}\n.member-count{background:linear-gradient(100deg,#dff8ef,#e8f3ff)!important;animation:gs-breathe 3s infinite}\n.enroll-guide{animation:gs-rise .65s both;transition:box-shadow .25s}.enroll-guide:hover{box-shadow:0 12px 28px rgba(17,90,80,.10)}\n.guide-steps>div{transition:transform .22s,background .22s}.guide-steps>div:hover{transform:translateX(5px);background:#effaf6}\n.guide-steps i{animation:gs-pulse-soft 3s infinite}\n.gs-live-clock{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:7px 12px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:700 11px/1.2 inherit;letter-spacing:.4px;backdrop-filter:blur(8px)}\n.gs-live-clock:before{content:\"\";width:7px;height:7px;border-radius:50%;background:#32d49b;box-shadow:0 0 0 4px rgba(50,212,155,.15);animation:gs-pulse 1.8s infinite}\n@keyframes gs-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}\n@keyframes gs-fade{from{opacity:0}to{opacity:1}}\n@keyframes gs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}\n@keyframes gs-pulse{0%{box-shadow:0 0 0 0 rgba(39,190,140,.55)}70%{box-shadow:0 0 0 9px rgba(39,190,140,0)}100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}}\n@keyframes gs-pulse-soft{0%,100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}50%{box-shadow:0 0 0 6px rgba(39,190,140,.12)}}\n@keyframes gs-breathe{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}\n@keyframes gs-shine{0%,65%,100%{left:-55%;opacity:0}72%{opacity:1}90%{left:120%;opacity:0}}\n@keyframes gs-camera-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(35,190,145,0))}50%{filter:drop-shadow(0 0 9px rgba(35,190,145,.35))}}\n@keyframes gs-gate-scan{to{stroke-dashoffset:-52}}\n@media(prefers-reduced-motion:reduce){.ref-head,.ref-head:before,.ref-head:after,.ref-kicker,.ref-dot,.ref-head h1,.ref-head p,.ref-pills span,.ref-illustration,.ref-face,.ref-gate svg path,.member-card,.member-count,.enroll-guide,.guide-steps i{animation:none!important;transition:none!important}}\n\n/* Header diperpanjang agar seluruh judul, ilustrasi dan jam terlihat */\n.ref-head{width:100%;min-height:0;height:auto;box-sizing:border-box;overflow:visible;padding:30px 34px;align-items:center;}\n.ref-head h1{font-size:clamp(30px,3.6vw,48px);}\n.gs-live-clock{white-space:nowrap;flex:0 0 auto;min-width:0;max-width:none;line-height:1.4;font-size:10.5px;}\n@media(max-width:900px){.ref-head{min-height:0;flex-wrap:wrap;padding:22px;gap:16px}.ref-illustration{max-width:100%;flex-wrap:wrap}.gs-live-clock{max-width:none}}\n\n\n/* Hilangkan bingkai/kotak kosong pembungkus grup; widget tetap tampil */\n:deep(.gs-flat-group .v-card){background:transparent!important;border:0!important;box-shadow:none!important;}\n:deep(.gs-flat-group .v-card-text){padding:8px 0!important;}\n\n</style>\n<script>\nexport default {\n  data () {\n    return { clockText: '', clockTimer: null, streamUrl: '', streamError: false, retryTimer: null }\n  },\n  methods: {\n    updateClock () {\n      this.clockText = new Intl.DateTimeFormat('id-ID', {\n        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',\n        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n      }).format(new Date())\n    },\n    loadStream () {\n      this.streamError = false\n      this.streamUrl = 'http://' + location.hostname + ':8081/video?ts=' + Date.now()\n    },\n    onStreamError () {\n      this.streamError = true\n      if (this.retryTimer) clearTimeout(this.retryTimer)\n      this.retryTimer = setTimeout(this.loadStream, 5000)\n    },\n    injectGlobalStyles () {\n      if (document.getElementById('gs-global-style')) return\n      const el = document.createElement('style')\n      el.id = 'gs-global-style'\n      el.textContent = \"/* ===== Perbaikan tata letak Dashboard 2.0 (Gerbang Security) ===== */\\n.nrdb-ui-template{grid-template-rows:minmax(0,1fr)!important}\\n.gs-status-chip{grid-template-rows:minmax(0,1fr)!important}\\n.gs-status-chip .nrdb-ui-text{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#f7fbfa;border:1px solid #e2efeb;border-radius:12px;padding:10px 14px}\\n.gs-status-chip .nrdb-ui-text-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6b858b}\\n.gs-status-chip .nrdb-ui-text-value{font-size:15px;font-weight:800;color:#1c6f60}\\n.gs-live-clock{font-size:11.5px!important;color:#3f6f68!important;letter-spacing:.2px}\\n#nrdb-ui-widget-table_members_v2,#nrdb-ui-widget-table_anomaly_v2{grid-template-rows:auto minmax(0,1fr)!important;gap:10px!important;overflow:hidden!important}\\n#nrdb-ui-widget-table_members_v2{height:194px!important;max-height:194px!important}\\n#nrdb-ui-widget-table_anomaly_v2{height:402px!important;max-height:402px!important}\\n#nrdb-ui-widget-table_members_v2 .v-data-table,#nrdb-ui-widget-table_anomaly_v2 .v-data-table{height:100%;display:flex;flex-direction:column}\\n#nrdb-ui-widget-table_members_v2 .v-data-table-footer,#nrdb-ui-widget-table_anomaly_v2 .v-data-table-footer{display:none!important}\\n#nrdb-ui-widget-table_members_v2 .v-data-table>hr,#nrdb-ui-widget-table_anomaly_v2 .v-data-table>hr{display:none!important}\\n#nrdb-ui-widget-table_members_v2 .v-table__wrapper,#nrdb-ui-widget-table_anomaly_v2 .v-table__wrapper{flex:1 1 auto;min-height:0;overflow:auto!important}\\n#nrdb-ui-widget-table_members_v2 .nrdb-ui-table-title,#nrdb-ui-widget-table_anomaly_v2 .nrdb-ui-table-title{text-align:left;font-size:11px;font-weight:700;letter-spacing:.4px;color:#6b858b}\\n#nrdb-ui-widget-table_members_v2 thead th,#nrdb-ui-widget-table_anomaly_v2 thead th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#5a7a81}\\n#nrdb-ui-widget-table_members_v2 tbody td,#nrdb-ui-widget-table_anomaly_v2 tbody td{font-size:12.5px;color:#26424c}\\n#nrdb-ui-widget-table_members_v2 tbody tr:hover,#nrdb-ui-widget-table_anomaly_v2 tbody tr:hover{background:#f3faf7}\"\n      document.head.appendChild(el)\n    }\n  },\n  mounted () {\n    this.injectGlobalStyles()\n    this.loadStream()\n    this.updateClock()\n    this.clockTimer = setInterval(this.updateClock, 1000)\n  },\n  unmounted () {\n    if (this.clockTimer) clearInterval(this.clockTimer)\n    if (this.retryTimer) clearTimeout(this.retryTimer)\n  }\n}\n</script>\n",
+        "format": "<template>\n  <div class=\"ga-shell\">\n    <header class=\"ga-header\">\n      <div>\n        <small>DASHBOARD ADMIN</small>\n        <h1><i class=\"mdi mdi-account-shield-outline\"></i> Gerbang Security • Manajemen Anggota</h1>\n      </div>\n      <div class=\"ga-header-actions\">\n        <a href=\"/dashboard/monitoring\" class=\"ga-nav-btn\">\n          <i class=\"mdi mdi-monitor-dashboard\"></i> Monitoring\n        </a>\n      </div>\n    </header>\n\n    <main class=\"ga-main\">\n      <section class=\"ga-left\">\n        <div class=\"ga-panel ga-form-panel\">\n          <h2><i class=\"mdi mdi-account-plus-outline\"></i> {{ isEdit ? 'Edit Biodata Anggota' : 'Pendaftaran Anggota Baru' }}</h2>\n          <div class=\"ga-two\">\n            <label>Nama Lengkap\n              <input v-model.trim=\"form.nama\" placeholder=\"Contoh: Budi Santoso\" />\n            </label>\n            <label>ID Anggota\n              <input v-model.trim=\"form.id_anggota\" :disabled=\"isEdit\" placeholder=\"Contoh: AGT-001\" />\n            </label>\n          </div>\n          <div class=\"ga-two\">\n            <label>Jabatan / Peran\n              <input v-model.trim=\"form.jabatan\" placeholder=\"Contoh: Staf Lab\" />\n            </label>\n            <label>No. HP\n              <input v-model.trim=\"form.no_hp\" placeholder=\"Contoh: 0812...\" />\n            </label>\n          </div>\n          <label>Catatan\n            <input v-model.trim=\"form.catatan\" placeholder=\"Opsional\" />\n          </label>\n          <div class=\"ga-photo-row\">\n            <img v-if=\"form.foto_profil\" :src=\"form.foto_profil\" class=\"ga-photo-prev\" alt=\"Foto Profil\" />\n            <div v-else class=\"ga-photo-empty\"><i class=\"mdi mdi-account-box-outline\"></i></div>\n            <label class=\"ga-upload-btn\">\n              <input type=\"file\" accept=\"image/jpeg,image/png,image/webp\" @change=\"readPhoto\" />\n              <span><i class=\"mdi mdi-camera-plus-outline\"></i> {{ form.foto_profil ? 'Ganti Foto Profil' : 'Upload Foto Profil' }}</span>\n            </label>\n            <button v-if=\"form.foto_profil\" type=\"button\" class=\"ga-clear-photo\" title=\"Hapus foto\" @click=\"form.foto_profil = ''\">\n              <i class=\"mdi mdi-close\"></i>\n            </button>\n          </div>\n          <div v-if=\"infoText\" class=\"ga-info-banner\">\n            <i class=\"mdi mdi-information-outline\"></i> {{ infoText }}\n          </div>\n          <div class=\"ga-actions\">\n            <button type=\"button\" class=\"secondary\" @click=\"resetForm\">Bersihkan</button>\n            <button type=\"button\" @click=\"submitForm\">\n              <i class=\"mdi mdi-content-save\"></i> {{ isEdit ? 'Simpan Perubahan' : 'Daftar & Rekam Wajah' }}\n            </button>\n          </div>\n        </div>\n\n        <div class=\"ga-panel ga-list-panel\">\n          <div class=\"ga-list-head\">\n            <h2><i class=\"mdi mdi-account-group-outline\"></i> Anggota Terdaftar</h2>\n            <span class=\"ga-pill\">{{ members.length }} Orang</span>\n          </div>\n          <div class=\"ga-scroll-list\">\n            <article v-for=\"m in members\" :key=\"m.id_anggota\" class=\"ga-member-item\">\n              <img v-if=\"m.foto_profil\" :src=\"m.foto_profil\" class=\"ga-avatar-img\" alt=\"Foto\" />\n              <div v-else class=\"ga-avatar\">{{ (m.nama || '?').slice(0, 1).toUpperCase() }}</div>\n              <div class=\"ga-member-meta\">\n                <b>{{ m.nama }}</b>\n                <small>{{ m.id_anggota }} · {{ m.status || 'Terdaftar' }}</small>\n              </div>\n              <button type=\"button\" class=\"edit\" title=\"Edit\" @click=\"editMember(m)\">\n                <i class=\"mdi mdi-pencil\"></i>\n              </button>\n              <button type=\"button\" class=\"delete\" title=\"Hapus\" @click=\"deleteMember(m)\">\n                <i class=\"mdi mdi-delete\"></i>\n              </button>\n            </article>\n            <p v-if=\"!members.length\" class=\"ga-empty\">Belum ada anggota terdaftar.</p>\n          </div>\n        </div>\n      </section>\n\n      <section class=\"ga-right\">\n        <div class=\"ga-camera-card\">\n          <div class=\"ga-cam-top\">\n            <b><i class=\"mdi mdi-camera-account\"></i> ENROLLMENT CAMERA</b>\n            <span :class=\"streamError ? 'off' : 'on'\">● {{ streamError ? 'OFFLINE' : 'LIVE' }}</span>\n          </div>\n          <div class=\"ga-cam-frame\">\n            <div v-if=\"streamError\" class=\"ga-cam-offline\">\n              <i class=\"mdi mdi-video-off-outline\"></i>\n              <b>PRATINJAU OFFLINE</b>\n              <small>Jalankan Python security untuk melihat kamera pendaftaran</small>\n            </div>\n            <img v-else class=\"ga-cam-live\" :src=\"streamUrl\" @error=\"onStreamError\" alt=\"Pratinjau kamera pendaftaran\" />\n          </div>\n        </div>\n      </section>\n    </main>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      members: [],\n      infoText: '',\n      isEdit: false,\n      form: { nama: '', id_anggota: '', jabatan: '', no_hp: '', catatan: '', foto_profil: '' },\n      streamUrl: '',\n      streamError: false,\n      retryTimer: null\n    }\n  },\n  watch: {\n    msg: {\n      deep: true,\n      handler(val) {\n        const p = val && val.payload\n        if (!p) return\n        if (p.kind === 'state') {\n          if (Array.isArray(p.members)) this.members = p.members\n          if (p.info !== undefined && p.info !== null) this.infoText = p.info\n        } else if (Array.isArray(p)) {\n          this.members = p\n        } else if (typeof p === 'string') {\n          this.infoText = p\n        }\n      }\n    }\n  },\n  mounted() {\n    this.injectGlobalStyles()\n    this.loadStream()\n    this.send({ payload: { action: 'sync' } })\n  },\n  beforeUnmount() {\n    if (this.retryTimer) clearTimeout(this.retryTimer)\n  },\n  methods: {\n    resetForm() {\n      this.isEdit = false\n      this.form = { nama: '', id_anggota: '', jabatan: '', no_hp: '', catatan: '', foto_profil: '' }\n    },\n    editMember(m) {\n      this.isEdit = true\n      this.form = {\n        nama: m.nama || '',\n        id_anggota: m.id_anggota || '',\n        jabatan: m.jabatan || '',\n        no_hp: m.no_hp || '',\n        catatan: m.catatan || '',\n        foto_profil: m.foto_profil || ''\n      }\n    },\n    readPhoto(event) {\n      const file = event.target.files && event.target.files[0]\n      if (!file) return\n      const reader = new FileReader()\n      reader.onload = () => {\n        const img = new Image()\n        img.onload = () => {\n          const size = 240\n          const scale = Math.min(size / img.width, size / img.height, 1)\n          const c = document.createElement('canvas')\n          c.width = Math.round(img.width * scale)\n          c.height = Math.round(img.height * scale)\n          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)\n          this.form.foto_profil = c.toDataURL('image/jpeg', 0.82)\n        }\n        img.src = reader.result\n      }\n      reader.readAsDataURL(file)\n      event.target.value = ''\n    },\n    submitForm() {\n      if (!this.form.nama || !this.form.id_anggota) {\n        this.infoText = 'Nama dan ID Anggota wajib diisi.'\n        return\n      }\n      this.send({\n        payload: {\n          action: this.isEdit ? 'update' : 'create',\n          data: { ...this.form }\n        }\n      })\n      if (!this.isEdit) this.resetForm()\n    },\n    deleteMember(m) {\n      this.send({\n        payload: {\n          action: 'delete',\n          data: { id_anggota: m.id_anggota }\n        }\n      })\n    },\n    sendGate(cmd) {\n      this.send({ payload: { kind: 'gate_command', command: cmd } })\n    },\n    loadStream() {\n      this.streamError = false\n      this.streamUrl = 'http://' + location.hostname + ':8081/video?ts=' + Date.now()\n    },\n    onStreamError() {\n      this.streamError = true\n      if (this.retryTimer) clearTimeout(this.retryTimer)\n      this.retryTimer = setTimeout(this.loadStream, 5000)\n    },\n    injectGlobalStyles() {\n      if (document.getElementById('gs-global-style')) return\n      const el = document.createElement('style')\n      el.id = 'gs-global-style'\n      el.textContent = `\n        html, body, .v-application, .v-main, .nrdb-ui-page, .nrdb-layout-grid {\n          overflow: hidden !important;\n          max-height: 100vh !important;\n        }\n        .nrdb-ui-group { padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }\n        .nrdb-ui-group > .v-card-title { display: none !important; }\n        .nrdb-ui-template { grid-template-rows: minmax(0, 1fr) !important; }\n      `\n      document.head.appendChild(el)\n    }\n  }\n}\n</script>\n\n<style>\n.ga-shell {\n  box-sizing: border-box;\n  width: 100%;\n  height: calc(100vh - 82px);\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  background: #f5f8fa;\n  color: #173040;\n  font-family: Inter, system-ui, sans-serif;\n  padding: 14px;\n  border-radius: 16px;\n  overflow: hidden;\n}\n.ga-header {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 12px 18px;\n  flex-shrink: 0;\n}\n.ga-header small { color: #0f8b76; letter-spacing: 1.3px; font-weight: 700; font-size: 10px; }\n.ga-header h1 { margin: 2px 0 0; font-size: 21px; font-weight: 800; }\n.ga-nav-btn {\n  border: 0;\n  text-decoration: none;\n  background: #eaf3f1;\n  color: #0f766e;\n  padding: 8px 12px;\n  border-radius: 9px;\n  font-size: 12px;\n  font-weight: 700;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n.ga-main {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  gap: 14px;\n}\n.ga-left {\n  flex: 0 0 46%;\n  min-width: 340px;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  min-height: 0;\n}\n.ga-right {\n  flex: 1;\n  min-width: 0;\n  height: 100%;\n  display: flex;\n}\n.ga-panel {\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 14px 16px;\n  box-shadow: 0 6px 20px rgba(23, 57, 75, 0.04);\n}\n.ga-form-panel { flex-shrink: 0; }\n.ga-list-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }\n.ga-panel h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; }\n.ga-panel label { display: block; font-size: 10px; font-weight: 700; color: #647b89; margin-top: 6px; }\n.ga-panel input {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 8px 10px;\n  border: 1px solid #cad7de;\n  border-radius: 8px;\n  margin-top: 3px;\n  background: #fff;\n  font-size: 12px;\n}\n.ga-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }\n.ga-photo-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  margin-top: 8px;\n  padding: 6px 8px;\n  background: #f4f8f9;\n  border: 1px dashed #cbd9df;\n  border-radius: 9px;\n}\n.ga-photo-prev, .ga-photo-empty {\n  width: 38px; height: 38px; border-radius: 8px; flex-shrink: 0;\n}\n.ga-photo-prev { object-fit: cover; border: 1px solid #cbd5e1; }\n.ga-photo-empty {\n  background: #e2ecef; color: #647b89;\n  display: grid; place-items: center; font-size: 20px;\n}\n.ga-upload-btn {\n  flex: 1;\n  margin: 0 !important;\n  cursor: pointer;\n}\n.ga-upload-btn input { display: none; }\n.ga-upload-btn span {\n  display: inline-flex; align-items: center; gap: 6px;\n  padding: 6px 10px; border-radius: 7px;\n  background: #e2f3ee; color: #0f766e;\n  font-size: 11px; font-weight: 700;\n}\n.ga-clear-photo {\n  border: 0; background: #fee2e2; color: #b91c1c;\n  width: 28px; height: 28px; border-radius: 7px; cursor: pointer;\n}\n.ga-avatar-img {\n  width: 32px; height: 32px; border-radius: 8px;\n  object-fit: cover; border: 1px solid #d7e5e9;\n}\n.ga-info-banner {\n  margin-top: 8px;\n  padding: 7px 10px;\n  border-radius: 8px;\n  background: #e6f6f1;\n  color: #0f766e;\n  font-size: 11px;\n  font-weight: 600;\n}\n.ga-actions { display: flex; gap: 8px; margin-top: 10px; }\n.ga-actions button {\n  flex: 1;\n  border: 0;\n  background: #0f766e;\n  color: #fff;\n  padding: 9px;\n  border-radius: 9px;\n  font-size: 12px;\n  font-weight: 700;\n  cursor: pointer;\n}\n.ga-actions .secondary { background: #e7eef1; color: #415c6b; }\n.ga-list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; }\n.ga-list-head h2 { margin: 0; }\n.ga-pill { font-size: 10px; font-weight: 700; background: #e2f3ee; color: #0f766e; padding: 3px 9px; border-radius: 99px; }\n.ga-scroll-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }\n.ga-member-item {\n  display: grid;\n  grid-template-columns: 32px 1fr 30px 30px;\n  gap: 8px;\n  align-items: center;\n  padding: 7px 9px;\n  background: #f8fbfb;\n  border: 1px solid #e6eff2;\n  border-radius: 9px;\n}\n.ga-avatar {\n  width: 32px; height: 32px; border-radius: 8px;\n  background: #0f766e; color: #fff; font-weight: 800; font-size: 13px;\n  display: grid; place-items: center;\n}\n.ga-member-meta { min-width: 0; }\n.ga-member-meta b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.ga-member-meta small { display: block; font-size: 10px; color: #647b89; }\n.ga-member-item button { border: 0; border-radius: 7px; height: 30px; cursor: pointer; }\n.ga-member-item .edit { background: #e0f2fe; color: #0369a1; }\n.ga-member-item .delete { background: #fee2e2; color: #b91c1c; }\n.ga-empty { text-align: center; color: #8495a0; font-size: 12px; margin: auto 0; }\n.ga-camera-card {\n  width: 100%;\n  height: 100%;\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  box-sizing: border-box;\n  box-shadow: 0 6px 20px rgba(23, 57, 75, 0.04);\n}\n.ga-cam-top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 11px;\n  font-weight: 700;\n  color: #415c6b;\n  margin-bottom: 8px;\n  flex-shrink: 0;\n}\n.ga-cam-top .on { color: #07825f; }\n.ga-cam-top .off { color: #c2413b; }\n.ga-cam-frame {\n  flex: 1;\n  min-height: 0;\n  position: relative;\n  border-radius: 10px;\n  overflow: hidden;\n  background: #0f2a33;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.ga-cam-live {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}\n.ga-cam-offline { text-align: center; color: #cbe2de; padding: 20px; }\n.ga-cam-offline i { font-size: 48px; display: block; margin-bottom: 8px; color: #5eb8a6; }\n.ga-cam-offline b { display: block; font-size: 14px; letter-spacing: 1px; margin-bottom: 4px; }\n.ga-cam-offline small { font-size: 11px; color: #8fb3ad; }\n@media (max-width: 900px) {\n  .ga-main { flex-direction: column; }\n  .ga-left { flex: 0 0 auto; min-width: 0; }\n}\n</style>\n",
         "storeOutMessages": true,
         "passthru": true,
         "resendOnRefresh": true,
@@ -557,7 +210,9 @@
         "x": 250,
         "y": 100,
         "wires": [
-            []
+            [
+                "function_crud_admin_v4"
+            ]
         ]
     },
     {
@@ -567,12 +222,12 @@
         "group": "group_monitor_hero_v3",
         "page": "",
         "ui": "",
-        "name": "Header Monitoring • Desain Referensi",
+        "name": "Monitoring • Gerbang Security",
         "order": 1,
         "width": "12",
         "height": 6,
         "head": "",
-        "format": "<template>\n<section class=\"ref-head monitor-head\">\n <div><div class=\"ref-kicker\"><span class=\"ref-dot\"></span> LIVE SECURITY • MONITORING CENTER</div>\n <h1>Monitoring <em>Dashboard</em></h1>\n <p>Pantau anggota terdaftar, hasil verifikasi wajah, gestur tangan, status perangkat ESP32, dan aktivitas anomali.</p>\n <div class=\"ref-pills\"><span>FACE RECOGNITION</span><span>HAND GESTURE</span><span>ESP32 • MQTT</span></div></div>\n <div class=\"ref-illustration\"><div class=\"ref-camera\"><div class=\"ref-camtop\"><b>CAMERA 01</b><span>● {{ streamError ? 'OFFLINE' : 'LIVE' }}</span></div><div class=\"ref-face\"><template v-if=\"streamError\"><i></i><b></b><span></span></template><img v-else class=\"ref-live\" :src=\"streamUrl\" @error=\"onStreamError\" alt=\"Pratinjau kamera\"></div><small>{{ streamError ? 'PRATINJAU OFFLINE • JALANKAN PYTHON' : 'PRATINJAU LANGSUNG • KAMERA 01' }}</small></div></div>\n <div class=\"gs-live-clock\">{{ clockText }} <span>• SISTEM AKTIF</span></div>\n</section>\n</template>\n<style>\n.ref-head{box-sizing:border-box;width:100%;min-height:178px;padding:25px 30px;border-radius:17px;background:linear-gradient(110deg,#fff 0%,#f4fbf9 62%,#e9f7f3 100%);border:1px solid #dcece7;box-shadow:0 8px 25px rgba(27,73,78,.06);display:flex;align-items:center;justify-content:space-between;gap:20px;color:#19394a}\n.ref-kicker{font-size:10px;font-weight:800;letter-spacing:1.7px;color:#218b78}.ref-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25b889;margin-right:7px;box-shadow:0 0 0 4px #dff5ed}\n.ref-head h1{font-size:clamp(25px,3vw,36px);font-weight:800;line-height:1.1;margin:13px 0 8px;color:#17364a}.ref-head h1 em{font-style:normal;color:#20977f}.ref-head p{margin:0;color:#657d86;font-size:13px;max-width:560px}.ref-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:17px}.ref-pills span{font-size:8px;letter-spacing:1px;font-weight:800;padding:7px 10px;border-radius:20px;background:#e5f5f0;color:#277c6d;border:1px solid #ccebe1}\n.ref-illustration{display:flex;align-items:center;gap:12px}.ref-camera{width:240px;padding:9px;border:1px solid #d7e9e4;background:#fff;border-radius:12px;box-shadow:0 5px 15px #163b4b10}.ref-camtop{display:flex;justify-content:space-between;font-size:7px;letter-spacing:.5px;color:#6b858b}.ref-camtop span{color:#219b79}.ref-face{height:165px;margin:8px 0;background:linear-gradient(145deg,#e1f0ef,#c5deda);border-radius:7px;position:relative;overflow:hidden}.ref-face:before{content:'';position:absolute;inset:8px;border:1px dashed #5c9b91}.ref-face i{position:absolute;top:12px;left:calc(50% - 13px);width:26px;height:28px;border-radius:50%;background:#678f91}.ref-face b{position:absolute;top:42px;left:calc(50% - 29px);width:58px;height:44px;border-radius:28px 28px 0 0;background:#678f91}.ref-face span{position:absolute;inset:4px 25px;border-left:1px solid #29a889;border-right:1px solid #29a889}.ref-live{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0f2a33}.ref-camera small{font-size:7px;color:#789197;letter-spacing:.4px}.ref-gate{width:125px;padding:8px;border-radius:12px;background:#f2faf7;border:1px solid #d8ece5;text-align:center}.ref-gate svg{width:100%;height:92px}.ref-gate b{font-size:9px;letter-spacing:1.5px;color:#245b62}\n@media(max-width:700px){.ref-head{padding:20px;align-items:flex-start}.ref-illustration{display:none}.ref-head p{font-size:12px}}\n\n/* ===== MOTION & COLOR PACK • GERBANG SECURITY ===== */\n.ref-head{position:relative;overflow:hidden;isolation:isolate;animation:gs-rise .75s cubic-bezier(.2,.8,.2,1) both}\n.ref-head:before{content:\"\";position:absolute;inset:-60% auto -60% -35%;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:rotate(18deg);animation:gs-shine 8s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-head:after{content:\"\";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-150px;background:radial-gradient(circle,rgba(65,201,166,.24),transparent 68%);animation:gs-breathe 5s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-kicker{animation:gs-fade .8s .12s both}\n.ref-dot{box-shadow:0 0 0 0 rgba(39,190,140,.7);animation:gs-pulse 2s infinite}\n.ref-head h1{animation:gs-rise .8s .12s both}\n.ref-head p{animation:gs-rise .8s .2s both}\n.ref-pills span{transition:transform .25s,box-shadow .25s,background .25s;animation:gs-rise .7s both}\n.ref-pills span:nth-child(2){animation-delay:.08s}.ref-pills span:nth-child(3){animation-delay:.16s}\n.ref-pills span:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,100,90,.16);background:#dff8ee}\n.ref-illustration{animation:gs-float 5s ease-in-out infinite}\n.ref-camera{transition:transform .3s,box-shadow .3s;box-shadow:0 12px 30px rgba(12,55,65,.10)}\n.ref-camera:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 18px 36px rgba(12,55,65,.18)}\n.ref-face{animation:gs-camera-glow 3s ease-in-out infinite}\n.ref-gate{transition:transform .3s,box-shadow .3s;box-shadow:0 8px 20px rgba(12,55,65,.08)}\n.ref-gate:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 16px 28px rgba(12,55,65,.16)}\n.ref-gate svg path:nth-of-type(2){stroke-dasharray:8 5;animation:gs-gate-scan 4s linear infinite}\n.member-card{animation:gs-rise .55s both;transition:transform .25s,box-shadow .25s,border-color .25s}\n.member-card:nth-child(2){animation-delay:.07s}.member-card:nth-child(3){animation-delay:.14s}.member-card:nth-child(4){animation-delay:.21s}.member-card:nth-child(5){animation-delay:.28s}.member-card:nth-child(6){animation-delay:.35s}\n.member-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(17,90,80,.13);border-color:#8ed9c1}\n.member-avatar{transition:transform .25s,box-shadow .25s}\n.member-card:hover .member-avatar{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 0 5px rgba(46,190,150,.12)}\n.member-count{background:linear-gradient(100deg,#dff8ef,#e8f3ff)!important;animation:gs-breathe 3s infinite}\n.enroll-guide{animation:gs-rise .65s both;transition:box-shadow .25s}.enroll-guide:hover{box-shadow:0 12px 28px rgba(17,90,80,.10)}\n.guide-steps>div{transition:transform .22s,background .22s}.guide-steps>div:hover{transform:translateX(5px);background:#effaf6}\n.guide-steps i{animation:gs-pulse-soft 3s infinite}\n.gs-live-clock{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:7px 12px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:700 11px/1.2 inherit;letter-spacing:.4px;backdrop-filter:blur(8px)}\n.gs-live-clock:before{content:\"\";width:7px;height:7px;border-radius:50%;background:#32d49b;box-shadow:0 0 0 4px rgba(50,212,155,.15);animation:gs-pulse 1.8s infinite}\n@keyframes gs-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}\n@keyframes gs-fade{from{opacity:0}to{opacity:1}}\n@keyframes gs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}\n@keyframes gs-pulse{0%{box-shadow:0 0 0 0 rgba(39,190,140,.55)}70%{box-shadow:0 0 0 9px rgba(39,190,140,0)}100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}}\n@keyframes gs-pulse-soft{0%,100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}50%{box-shadow:0 0 0 6px rgba(39,190,140,.12)}}\n@keyframes gs-breathe{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}\n@keyframes gs-shine{0%,65%,100%{left:-55%;opacity:0}72%{opacity:1}90%{left:120%;opacity:0}}\n@keyframes gs-camera-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(35,190,145,0))}50%{filter:drop-shadow(0 0 9px rgba(35,190,145,.35))}}\n@keyframes gs-gate-scan{to{stroke-dashoffset:-52}}\n@media(prefers-reduced-motion:reduce){.ref-head,.ref-head:before,.ref-head:after,.ref-kicker,.ref-dot,.ref-head h1,.ref-head p,.ref-pills span,.ref-illustration,.ref-face,.ref-gate svg path,.member-card,.member-count,.enroll-guide,.guide-steps i{animation:none!important;transition:none!important}}\n\n/* Header diperpanjang agar seluruh judul, ilustrasi dan jam terlihat */\n.ref-head{width:100%;min-height:0;height:auto;box-sizing:border-box;overflow:visible;padding:30px 34px;align-items:center;}\n.ref-head h1{font-size:clamp(30px,3.6vw,48px);}\n.gs-live-clock{white-space:nowrap;flex:0 0 auto;min-width:0;max-width:none;line-height:1.4;font-size:10.5px;}\n@media(max-width:900px){.ref-head{min-height:0;flex-wrap:wrap;padding:22px;gap:16px}.ref-illustration{max-width:100%;flex-wrap:wrap}.gs-live-clock{max-width:none}}\n\n\n/* Hilangkan bingkai/kotak kosong pembungkus grup; widget tetap tampil */\n:deep(.gs-flat-group .v-card){background:transparent!important;border:0!important;box-shadow:none!important;}\n:deep(.gs-flat-group .v-card-text){padding:8px 0!important;}\n\n</style>\n<script>\nexport default {\n  data () {\n    return { clockText: '', clockTimer: null, streamUrl: '', streamError: false, retryTimer: null }\n  },\n  methods: {\n    updateClock () {\n      this.clockText = new Intl.DateTimeFormat('id-ID', {\n        weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',\n        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false\n      }).format(new Date())\n    },\n    loadStream () {\n      this.streamError = false\n      this.streamUrl = 'http://' + location.hostname + ':8081/video?ts=' + Date.now()\n    },\n    onStreamError () {\n      this.streamError = true\n      if (this.retryTimer) clearTimeout(this.retryTimer)\n      this.retryTimer = setTimeout(this.loadStream, 5000)\n    },\n    injectGlobalStyles () {\n      if (document.getElementById('gs-global-style')) return\n      const el = document.createElement('style')\n      el.id = 'gs-global-style'\n      el.textContent = \"/* ===== Perbaikan tata letak Dashboard 2.0 (Gerbang Security) ===== */\\n.nrdb-ui-template{grid-template-rows:minmax(0,1fr)!important}\\n.gs-status-chip{grid-template-rows:minmax(0,1fr)!important}\\n.gs-status-chip .nrdb-ui-text{width:100%;height:100%;box-sizing:border-box;display:flex;align-items:center;gap:10px;background:#f7fbfa;border:1px solid #e2efeb;border-radius:12px;padding:10px 14px}\\n.gs-status-chip .nrdb-ui-text-label{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6b858b}\\n.gs-status-chip .nrdb-ui-text-value{font-size:15px;font-weight:800;color:#1c6f60}\\n.gs-live-clock{font-size:11.5px!important;color:#3f6f68!important;letter-spacing:.2px}\\n#nrdb-ui-widget-table_members_v2,#nrdb-ui-widget-table_anomaly_v2{grid-template-rows:auto minmax(0,1fr)!important;gap:10px!important;overflow:hidden!important}\\n#nrdb-ui-widget-table_members_v2{height:194px!important;max-height:194px!important}\\n#nrdb-ui-widget-table_anomaly_v2{height:402px!important;max-height:402px!important}\\n#nrdb-ui-widget-table_members_v2 .v-data-table,#nrdb-ui-widget-table_anomaly_v2 .v-data-table{height:100%;display:flex;flex-direction:column}\\n#nrdb-ui-widget-table_members_v2 .v-data-table-footer,#nrdb-ui-widget-table_anomaly_v2 .v-data-table-footer{display:none!important}\\n#nrdb-ui-widget-table_members_v2 .v-data-table>hr,#nrdb-ui-widget-table_anomaly_v2 .v-data-table>hr{display:none!important}\\n#nrdb-ui-widget-table_members_v2 .v-table__wrapper,#nrdb-ui-widget-table_anomaly_v2 .v-table__wrapper{flex:1 1 auto;min-height:0;overflow:auto!important}\\n#nrdb-ui-widget-table_members_v2 .nrdb-ui-table-title,#nrdb-ui-widget-table_anomaly_v2 .nrdb-ui-table-title{text-align:left;font-size:11px;font-weight:700;letter-spacing:.4px;color:#6b858b}\\n#nrdb-ui-widget-table_members_v2 thead th,#nrdb-ui-widget-table_anomaly_v2 thead th{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#5a7a81}\\n#nrdb-ui-widget-table_members_v2 tbody td,#nrdb-ui-widget-table_anomaly_v2 tbody td{font-size:12.5px;color:#26424c}\\n#nrdb-ui-widget-table_members_v2 tbody tr:hover,#nrdb-ui-widget-table_anomaly_v2 tbody tr:hover{background:#f3faf7}\"\n      document.head.appendChild(el)\n    }\n  },\n  mounted () {\n    this.injectGlobalStyles()\n    this.loadStream()\n    this.updateClock()\n    this.clockTimer = setInterval(this.updateClock, 1000)\n  },\n  unmounted () {\n    if (this.clockTimer) clearInterval(this.clockTimer)\n    if (this.retryTimer) clearTimeout(this.retryTimer)\n  }\n}\n</script>\n",
+        "format": "<template>\n  <div class=\"gs-shell\">\n    <header class=\"gs-header\">\n      <div>\n        <small>MEDIAPIPE FACE &amp; GESTURE • MQTT • ESP32</small>\n        <h1><i class=\"mdi mdi-shield-lock-outline\"></i> Gerbang Security Monitoring</h1>\n      </div>\n      <div class=\"gs-header-state\">\n        <b :class=\"state.mqtt_online ? 'on' : 'off'\">\n          <i class=\"mdi mdi-access-point-network\"></i> MQTT {{ state.mqtt_online ? 'ONLINE' : 'OFFLINE' }}\n        </b>\n        <b :class=\"state.camera_online ? 'on' : 'off'\">\n          <i class=\"mdi mdi-camera\"></i> KAMERA {{ state.camera_online ? (state.camera_fps ? state.camera_fps + ' FPS' : 'ONLINE') : 'OFFLINE' }}\n        </b>\n        <b :class=\"state.esp32_online ? 'on' : 'off'\">\n          <i class=\"mdi mdi-chip\"></i> ESP32 {{ state.esp32_online ? 'ONLINE' : 'OFFLINE' }}\n        </b>\n        <a href=\"/dashboard/admin\" class=\"gs-nav-btn\">\n          <i class=\"mdi mdi-account-cog-outline\"></i> Admin\n        </a>\n      </div>\n    </header>\n\n    <main class=\"gs-main\">\n      <section class=\"gs-left\">\n        <div class=\"gs-card gs-status-grid\">\n          <div class=\"gs-stat\">\n            <small>DETEKSI WAJAH</small>\n            <strong>{{ state.face_status || 'Menunggu data wajah' }}</strong>\n          </div>\n          <div class=\"gs-stat\">\n            <small>GESTUR TANGAN</small>\n            <strong>{{ gestureLabel }}</strong>\n          </div>\n          <div class=\"gs-stat gs-gate-stat\" :class=\"gateClass\">\n            <div class=\"gs-gate-top\">\n              <div>\n                <small>STATUS GERBANG</small>\n                <strong>{{ state.gate_status || 'Tertutup' }}</strong>\n              </div>\n              <div class=\"gs-gate-anim\" :class=\"gateClass\" title=\"Animasi Gerbang\">\n                <span class=\"gs-gate-led\"></span>\n                <div class=\"gs-gate-post\"></div>\n                <div class=\"gs-gate-arm\"></div>\n                <div class=\"gs-gate-base\"></div>\n              </div>\n            </div>\n          </div>\n        </div>\n\n        <div class=\"gs-card gs-members-card\">\n          <div class=\"gs-card-head\">\n            <h2><i class=\"mdi mdi-account-group-outline\"></i> Anggota Terdaftar</h2>\n            <span class=\"gs-pill\">{{ (state.members || []).length }} Orang</span>\n          </div>\n          <div class=\"gs-scroll-list\">\n            <div v-for=\"m in state.members || []\" :key=\"m.id_anggota\" class=\"gs-member-row\">\n              <img v-if=\"m.foto_profil\" :src=\"m.foto_profil\" class=\"gs-avatar-img\" alt=\"Foto\" />\n              <div v-else class=\"gs-avatar\">{{ (m.nama || '?').slice(0, 1).toUpperCase() }}</div>\n              <div class=\"gs-member-info\">\n                <b>{{ m.nama }}</b>\n                <small>{{ m.id_anggota }}</small>\n              </div>\n              <span class=\"gs-badge\">{{ m.status || 'Terdaftar' }}</span>\n            </div>\n            <p v-if=\"!(state.members || []).length\" class=\"gs-empty\">Belum ada anggota terdaftar.</p>\n          </div>\n        </div>\n\n        <div class=\"gs-card gs-history-card\">\n          <div class=\"gs-card-head\">\n            <h2><i class=\"mdi mdi-history\"></i> Riwayat Anomali &amp; Aktivitas</h2>\n            <span class=\"gs-pill\">{{ (state.history || []).length }} Log</span>\n          </div>\n          <div class=\"gs-scroll-list\">\n            <div v-for=\"(h, idx) in state.history || []\" :key=\"idx\" class=\"gs-history-row\">\n              <small>{{ h.waktu }}</small>\n              <span>{{ h.kejadian }}</span>\n            </div>\n            <p v-if=\"!(state.history || []).length\" class=\"gs-empty\">Belum ada aktivitas atau anomali tercatat.</p>\n          </div>\n        </div>\n      </section>\n\n      <section class=\"gs-right\">\n        <div class=\"gs-camera-card\">\n          <div class=\"gs-cam-top\">\n            <b><i class=\"mdi mdi-cctv\"></i> CAMERA 01 • LIVE STREAM</b>\n            <span :class=\"streamError ? 'off' : 'on'\">● {{ streamError ? 'OFFLINE' : 'LIVE' }}</span>\n          </div>\n          <div class=\"gs-cam-frame\">\n            <div v-if=\"streamError\" class=\"gs-cam-offline\">\n              <i class=\"mdi mdi-video-off-outline\"></i>\n              <b>PRATINJAU OFFLINE</b>\n              <small>Jalankan Python security untuk mengaktifkan stream kamera</small>\n            </div>\n            <img v-else class=\"gs-cam-live\" :src=\"streamUrl\" @error=\"onStreamError\" alt=\"Pratinjau kamera\" />\n          </div>\n        </div>\n      </section>\n    </main>\n\n    <footer class=\"gs-footer\">\n      <span><i class=\"mdi mdi-information-outline\"></i> Gerbang hanya terbuka setelah verifikasi wajah dan gestur tangan valid.</span>\n      <a href=\"/dashboard/admin\">Kelola Anggota <i class=\"mdi mdi-arrow-right\"></i></a>\n    </footer>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      state: {\n        mqtt_online: false,\n        camera_online: false,\n        camera_fps: 0,\n        esp32_online: false,\n        face_status: 'Menunggu data wajah',\n        gesture_status: 'Menunggu data gestur',\n        gate_status: 'Tertutup',\n        members: [],\n        history: []\n      },\n      streamUrl: '',\n      streamError: false,\n      retryTimer: null\n    }\n  },\n  computed: {\n    gateClass() {\n      const g = String(this.state.gate_status || '').toUpperCase()\n      if (g.includes('TERBUKA') || g.includes('OPEN')) return 'is-open'\n      if (g.includes('PERINGATAN') || g.includes('ALERT')) return 'is-warn'\n      return ''\n    },\n    gestureLabel() {\n      const g = String(this.state.gesture_status || '')\n      return ({\n        THUMBS_UP: 'Jempol (Buka)',\n        OPEN_PALM: 'Telapak (Tutup)',\n        LOCKED: 'Terkunci (Perlu Wajah)'\n      })[g] || g || 'Menunggu data gestur'\n    }\n  },\n  watch: {\n    msg: {\n      deep: true,\n      handler(val) {\n        const p = val && val.payload\n        if (p && p.kind === 'state') {\n          this.state = { ...this.state, ...p }\n        }\n      }\n    }\n  },\n  mounted() {\n    this.injectGlobalStyles()\n    this.loadStream()\n    this.send({ payload: { kind: 'request_state' } })\n  },\n  beforeUnmount() {\n    if (this.retryTimer) clearTimeout(this.retryTimer)\n  },\n  methods: {\n    loadStream() {\n      this.streamError = false\n      this.streamUrl = 'http://' + location.hostname + ':8081/video?ts=' + Date.now()\n    },\n    onStreamError() {\n      this.streamError = true\n      if (this.retryTimer) clearTimeout(this.retryTimer)\n      this.retryTimer = setTimeout(this.loadStream, 5000)\n    },\n    injectGlobalStyles() {\n      if (document.getElementById('gs-global-style')) return\n      const el = document.createElement('style')\n      el.id = 'gs-global-style'\n      el.textContent = `\n        html, body, .v-application, .v-main, .nrdb-ui-page, .nrdb-layout-grid {\n          overflow: hidden !important;\n          max-height: 100vh !important;\n        }\n        .nrdb-ui-group { padding: 0 !important; margin: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }\n        .nrdb-ui-group > .v-card-title { display: none !important; }\n        .nrdb-ui-template { grid-template-rows: minmax(0, 1fr) !important; }\n      `\n      document.head.appendChild(el)\n    }\n  }\n}\n</script>\n\n<style>\n.gs-shell {\n  box-sizing: border-box;\n  width: 100%;\n  height: calc(100vh - 82px);\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  background: #f5f8fa;\n  color: #163040;\n  font-family: Inter, system-ui, sans-serif;\n  padding: 14px;\n  border-radius: 16px;\n  overflow: hidden;\n}\n.gs-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 12px 18px;\n  flex-shrink: 0;\n}\n.gs-header small { color: #0f8b76; letter-spacing: 1.3px; font-weight: 700; font-size: 10px; }\n.gs-header h1 { font-size: 21px; margin: 2px 0 0; font-weight: 800; color: #163040; }\n.gs-header-state { display: flex; align-items: center; gap: 8px; }\n.gs-header-state > b, .gs-nav-btn {\n  padding: 7px 11px;\n  background: #eef3f5;\n  border-radius: 9px;\n  font-size: 11px;\n  font-weight: 700;\n  text-decoration: none;\n  color: #163040;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n.gs-header-state .on { color: #07825f; background: #e2f6ef; }\n.gs-header-state .off { color: #c2413b; background: #fee2e2; }\n.gs-nav-btn { background: #0f766e; color: #fff; }\n.gs-main {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  gap: 14px;\n}\n.gs-left {\n  flex: 0 0 42%;\n  min-width: 320px;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n  min-height: 0;\n}\n.gs-right {\n  flex: 1;\n  min-width: 0;\n  height: 100%;\n  display: flex;\n}\n.gs-card {\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 13px 15px;\n  box-shadow: 0 6px 20px rgba(23, 57, 75, 0.04);\n}\n.gs-status-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px;\n  flex-shrink: 0;\n}\n.gs-stat {\n  background: #f6faf9;\n  border: 1px solid #dfece9;\n  border-radius: 10px;\n  padding: 10px;\n}\n.gs-stat small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .8px; color: #647b89; margin-bottom: 4px; }\n.gs-stat strong { font-size: 13px; color: #163040; line-height: 1.25; display: block; }\n.gs-stat.is-open { background: #dcfce7; border-color: #86efac; }\n.gs-stat.is-open strong { color: #047857; }\n.gs-stat.is-warn { background: #fee2e2; border-color: #fca5a5; }\n.gs-stat.is-warn strong { color: #b91c1c; }\n.gs-gate-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }\n.gs-gate-anim {\n  position: relative;\n  width: 58px;\n  height: 36px;\n  flex-shrink: 0;\n}\n.gs-gate-base {\n  position: absolute;\n  left: 2px; right: 2px; bottom: 0;\n  height: 4px;\n  background: #cbd5e1;\n  border-radius: 99px;\n}\n.gs-gate-post {\n  position: absolute;\n  left: 6px; bottom: 4px;\n  width: 10px; height: 22px;\n  background: #334155;\n  border-radius: 3px 3px 0 0;\n}\n.gs-gate-led {\n  position: absolute;\n  left: 8px; bottom: 27px;\n  width: 6px; height: 6px;\n  border-radius: 50%;\n  background: #f59e0b;\n  box-shadow: 0 0 6px #f59e0b;\n}\n.gs-gate-arm {\n  position: absolute;\n  left: 12px; bottom: 18px;\n  width: 40px; height: 5px;\n  border-radius: 99px;\n  background: repeating-linear-gradient(90deg, #ef4444 0 7px, #fff 7px 13px);\n  border: 1px solid #cbd5e1;\n  transform-origin: 2px 50%;\n  transform: rotate(0deg);\n  transition: transform .55s cubic-bezier(.22,.8,.36,1);\n}\n.gs-gate-anim.is-open .gs-gate-arm { transform: rotate(-68deg); }\n.gs-gate-anim.is-open .gs-gate-led { background: #10b981; box-shadow: 0 0 8px #10b981; }\n.gs-gate-anim.is-warn .gs-gate-led { background: #ef4444; box-shadow: 0 0 10px #ef4444; animation: gs-blink .7s infinite; }\n@keyframes gs-blink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }\n.gs-members-card, .gs-history-card {\n  flex: 1;\n  min-height: 0;\n  display: flex;\n  flex-direction: column;\n}\n.gs-card-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  margin-bottom: 8px;\n  flex-shrink: 0;\n}\n.gs-card-head h2 { font-size: 14px; font-weight: 700; margin: 0; color: #163040; }\n.gs-pill { font-size: 10px; font-weight: 700; background: #e2f3ee; color: #0f766e; padding: 3px 9px; border-radius: 99px; }\n.gs-scroll-list {\n  flex: 1;\n  min-height: 0;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.gs-member-row {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 7px 9px;\n  background: #f8fbfb;\n  border: 1px solid #e6eff2;\n  border-radius: 9px;\n}\n.gs-avatar {\n  width: 30px; height: 30px; border-radius: 8px;\n  background: #0f766e; color: #fff; font-weight: 800; font-size: 13px;\n  display: grid; place-items: center; flex-shrink: 0;\n}\n.gs-avatar-img {\n  width: 30px; height: 30px; border-radius: 8px;\n  object-fit: cover; flex-shrink: 0; border: 1px solid #d7e5e9;\n}\n.gs-member-info { flex: 1; min-width: 0; }\n.gs-member-info b { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.gs-member-info small { font-size: 10px; color: #647b89; font-family: monospace; }\n.gs-badge { font-size: 10px; font-weight: 700; background: #dcfce7; color: #08775b; padding: 3px 8px; border-radius: 99px; white-space: nowrap; }\n.gs-history-row {\n  display: flex;\n  flex-direction: column;\n  padding: 6px 9px;\n  background: #f8fbfb;\n  border-left: 3px solid #0f8b76;\n  border-radius: 6px;\n  font-size: 11px;\n}\n.gs-history-row small { font-size: 9px; color: #718493; }\n.gs-empty { text-align: center; color: #8495a0; font-size: 12px; margin: auto 0; }\n.gs-camera-card {\n  width: 100%;\n  height: 100%;\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 14px;\n  padding: 12px;\n  display: flex;\n  flex-direction: column;\n  box-sizing: border-box;\n  box-shadow: 0 6px 20px rgba(23, 57, 75, 0.04);\n}\n.gs-cam-top {\n  display: flex;\n  justify-content: space-between;\n  align-items: center;\n  font-size: 11px;\n  font-weight: 700;\n  color: #415c6b;\n  margin-bottom: 8px;\n  flex-shrink: 0;\n}\n.gs-cam-top .on { color: #07825f; }\n.gs-cam-top .off { color: #c2413b; }\n.gs-cam-frame {\n  flex: 1;\n  min-height: 0;\n  position: relative;\n  border-radius: 10px;\n  overflow: hidden;\n  background: #0f2a33;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n}\n.gs-cam-live {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: cover;\n  display: block;\n}\n.gs-cam-offline {\n  text-align: center;\n  color: #cbe2de;\n  padding: 20px;\n}\n.gs-cam-offline i { font-size: 48px; display: block; margin-bottom: 8px; color: #5eb8a6; }\n.gs-cam-offline b { display: block; font-size: 14px; letter-spacing: 1px; margin-bottom: 4px; }\n.gs-cam-offline small { font-size: 11px; color: #8fb3ad; }\n.gs-footer {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  background: #fff;\n  border: 1px solid #dbe6eb;\n  border-radius: 11px;\n  padding: 8px 14px;\n  font-size: 11px;\n  color: #64748b;\n  flex-shrink: 0;\n}\n.gs-footer a { color: #0f766e; text-decoration: none; font-weight: 700; }\n@media (max-width: 900px) {\n  .gs-main { flex-direction: column; }\n  .gs-left { flex: 0 0 auto; min-width: 0; }\n}\n</style>\n",
         "storeOutMessages": true,
         "passthru": true,
         "resendOnRefresh": true,
@@ -581,115 +236,34 @@
         "x": 250,
         "y": 160,
         "wires": [
-            []
-        ]
-    },
-    {
-        "id": "template_member_cards_ref",
-        "type": "ui-template",
-        "z": "tab_security_v2",
-        "group": "group_monitor_cards_v2",
-        "page": "",
-        "ui": "",
-        "name": "Kartu Anggota Terdaftar",
-        "order": 0,
-        "width": "12",
-        "height": 4,
-        "head": "",
-        "format": "<template>\n<div class=\"member-board\">\n <div class=\"member-board-head\"><div><b>ANGGOTA TERDAFTAR</b><small>Daftar anggota dan status terakhir yang diterima sistem</small></div><span class=\"member-count\">{{ (msg.payload || []).length }} ANGGOTA</span></div>\n <div v-if=\"!msg.payload || !msg.payload.length\" class=\"member-empty\">Belum ada data anggota dari dashboard admin. Daftarkan anggota terlebih dahulu.</div>\n <div v-else class=\"member-grid\">\n  <article v-for=\"(m,i) in msg.payload\" :key=\"m.id_anggota || i\" class=\"member-card\">\n   <div class=\"member-avatar\">{{ (m.nama || 'A').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase() }}</div>\n   <div class=\"member-info\"><small>{{ m.id_anggota || 'ID BELUM ADA' }}</small><b>{{ m.nama || 'Anggota' }}</b><span>{{ m.status || 'Terdaftar' }}</span></div>\n   <div class=\"member-chip\">● TERDAFTAR</div>\n  </article>\n </div>\n</div>\n</template>\n<style>\n.member-board{background:#fff;border:1px solid #e0ece8;border-radius:14px;padding:17px;box-shadow:0 5px 18px #1b49500b}.member-board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.member-board-head b{display:block;color:#1a4050;font-size:13px;letter-spacing:.5px}.member-board-head small{display:block;color:#82979b;font-size:11px;margin-top:3px}.member-count{font-size:9px;font-weight:800;letter-spacing:1px;color:#258c78;background:#e7f6f0;border-radius:20px;padding:7px 10px}.member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.member-card{display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e5efec;border-radius:12px;background:linear-gradient(120deg,#fff,#f8fcfa);min-width:0}.member-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:11px;background:linear-gradient(140deg,#d8f0e8,#b8dfd4);display:grid;place-items:center;color:#176b60;font-weight:850;font-size:13px}.member-info{display:flex;flex-direction:column;min-width:0;gap:2px}.member-info small{font-size:8px;color:#8aa0a1;letter-spacing:.7px}.member-info b{font-size:12px;color:#244653;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.member-info span{font-size:10px;color:#6c8586}.member-chip{margin-left:auto;white-space:nowrap;font-size:8px;font-weight:800;color:#24876e;background:#e7f7f0;border-radius:20px;padding:6px 8px}.member-empty{padding:22px;text-align:center;color:#82979b;background:#f7fbf9;border:1px dashed #cfe2dc;border-radius:10px;font-size:12px}@media(max-width:760px){.member-grid{grid-template-columns:1fr}.member-card{padding:10px}}\n\n/* ===== MOTION & COLOR PACK • GERBANG SECURITY ===== */\n.ref-head{position:relative;overflow:hidden;isolation:isolate;animation:gs-rise .75s cubic-bezier(.2,.8,.2,1) both}\n.ref-head:before{content:\"\";position:absolute;inset:-60% auto -60% -35%;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:rotate(18deg);animation:gs-shine 8s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-head:after{content:\"\";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-150px;background:radial-gradient(circle,rgba(65,201,166,.24),transparent 68%);animation:gs-breathe 5s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-kicker{animation:gs-fade .8s .12s both}\n.ref-dot{box-shadow:0 0 0 0 rgba(39,190,140,.7);animation:gs-pulse 2s infinite}\n.ref-head h1{animation:gs-rise .8s .12s both}\n.ref-head p{animation:gs-rise .8s .2s both}\n.ref-pills span{transition:transform .25s,box-shadow .25s,background .25s;animation:gs-rise .7s both}\n.ref-pills span:nth-child(2){animation-delay:.08s}.ref-pills span:nth-child(3){animation-delay:.16s}\n.ref-pills span:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,100,90,.16);background:#dff8ee}\n.ref-illustration{animation:gs-float 5s ease-in-out infinite}\n.ref-camera{transition:transform .3s,box-shadow .3s;box-shadow:0 12px 30px rgba(12,55,65,.10)}\n.ref-camera:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 18px 36px rgba(12,55,65,.18)}\n.ref-face{animation:gs-camera-glow 3s ease-in-out infinite}\n.ref-gate{transition:transform .3s,box-shadow .3s;box-shadow:0 8px 20px rgba(12,55,65,.08)}\n.ref-gate:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 16px 28px rgba(12,55,65,.16)}\n.ref-gate svg path:nth-of-type(2){stroke-dasharray:8 5;animation:gs-gate-scan 4s linear infinite}\n.member-card{animation:gs-rise .55s both;transition:transform .25s,box-shadow .25s,border-color .25s}\n.member-card:nth-child(2){animation-delay:.07s}.member-card:nth-child(3){animation-delay:.14s}.member-card:nth-child(4){animation-delay:.21s}.member-card:nth-child(5){animation-delay:.28s}.member-card:nth-child(6){animation-delay:.35s}\n.member-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(17,90,80,.13);border-color:#8ed9c1}\n.member-avatar{transition:transform .25s,box-shadow .25s}\n.member-card:hover .member-avatar{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 0 5px rgba(46,190,150,.12)}\n.member-count{background:linear-gradient(100deg,#dff8ef,#e8f3ff)!important;animation:gs-breathe 3s infinite}\n.enroll-guide{animation:gs-rise .65s both;transition:box-shadow .25s}.enroll-guide:hover{box-shadow:0 12px 28px rgba(17,90,80,.10)}\n.guide-steps>div{transition:transform .22s,background .22s}.guide-steps>div:hover{transform:translateX(5px);background:#effaf6}\n.guide-steps i{animation:gs-pulse-soft 3s infinite}\n.gs-live-clock{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:7px 12px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:700 11px/1.2 inherit;letter-spacing:.4px;backdrop-filter:blur(8px)}\n.gs-live-clock:before{content:\"\";width:7px;height:7px;border-radius:50%;background:#32d49b;box-shadow:0 0 0 4px rgba(50,212,155,.15);animation:gs-pulse 1.8s infinite}\n@keyframes gs-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}\n@keyframes gs-fade{from{opacity:0}to{opacity:1}}\n@keyframes gs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}\n@keyframes gs-pulse{0%{box-shadow:0 0 0 0 rgba(39,190,140,.55)}70%{box-shadow:0 0 0 9px rgba(39,190,140,0)}100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}}\n@keyframes gs-pulse-soft{0%,100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}50%{box-shadow:0 0 0 6px rgba(39,190,140,.12)}}\n@keyframes gs-breathe{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}\n@keyframes gs-shine{0%,65%,100%{left:-55%;opacity:0}72%{opacity:1}90%{left:120%;opacity:0}}\n@keyframes gs-camera-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(35,190,145,0))}50%{filter:drop-shadow(0 0 9px rgba(35,190,145,.35))}}\n@keyframes gs-gate-scan{to{stroke-dashoffset:-52}}\n@media(prefers-reduced-motion:reduce){.ref-head,.ref-head:before,.ref-head:after,.ref-kicker,.ref-dot,.ref-head h1,.ref-head p,.ref-pills span,.ref-illustration,.ref-face,.ref-gate svg path,.member-card,.member-count,.enroll-guide,.guide-steps i{animation:none!important;transition:none!important}}\n.member-board{height:100%;box-sizing:border-box;display:flex;flex-direction:column}.member-grid{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;padding-right:4px}</style>",
-        "storeOutMessages": true,
-        "passthru": true,
-        "resendOnRefresh": true,
-        "templateScope": "local",
-        "className": "",
-        "x": 850,
-        "y": 350,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "template_admin_enroll_guide_ref",
-        "type": "ui-template",
-        "z": "tab_security_v2",
-        "group": "group_admin_info_v2",
-        "page": "",
-        "ui": "",
-        "name": "Panduan Pendaftaran Anggota",
-        "order": 1,
-        "width": "7",
-        "height": 8,
-        "head": "",
-        "format": "<template><div class=\"enroll-guide\"><div class=\"guide-top\"><span>PROSES ENROLLMENT</span><b>01 — 03</b></div><h3>Pendaftaran Anggota</h3><p>Isi biodata anggota pada panel sebelah kiri, lalu kirim permintaan pendaftaran ke layanan Python melalui MQTT.</p><div class=\"guide-steps\"><div><i>1</i><span><b>Isi biodata</b><small>Nama dan ID/NIM anggota</small></span></div><div><i>2</i><span><b>Siapkan kamera</b><small>Pastikan kamera Python aktif dan wajah terlihat jelas</small></span></div><div><i>3</i><span><b>Proses sampel wajah</b><small>Python meminta Anda menghadap depan, kiri, kanan, atas, lalu bawah. Ikuti instruksi di jendela kamera (5 foto per posisi)</small></span></div></div><div class=\"guide-note\">ⓘ Panel ini mengirim permintaan pendaftaran. Foto dan embedding disimpan oleh program Python; daftar anggota di bawah disinkronkan dari dataset Python.</div></div></template><style>.enroll-guide{padding:18px;border:1px solid #dcece7;border-radius:13px;background:linear-gradient(145deg,#fff,#f4fbf8);color:#234652}.guide-top{display:flex;justify-content:space-between;color:#258b77;font-size:9px;font-weight:850;letter-spacing:1px}.guide-top b{background:#e4f5ef;padding:5px 8px;border-radius:15px}.enroll-guide h3{font-size:18px;margin:12px 0 6px;color:#193d4d}.enroll-guide p{font-size:11px;line-height:1.6;color:#72898c}.guide-steps{display:grid;gap:10px;margin-top:15px}.guide-steps>div{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #e3efeb;border-radius:10px;background:#fff}.guide-steps i{font-style:normal;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#e5f5ef;color:#218b78;font-weight:850}.guide-steps b,.guide-steps small{display:block}.guide-steps b{font-size:11px;color:#31535d}.guide-steps small{font-size:9px;color:#829799;margin-top:2px}.guide-note{margin-top:14px;padding:10px;border-radius:8px;background:#fff7e7;color:#8b6a2b;font-size:9px;line-height:1.5}\n/* ===== MOTION & COLOR PACK • GERBANG SECURITY ===== */\n.ref-head{position:relative;overflow:hidden;isolation:isolate;animation:gs-rise .75s cubic-bezier(.2,.8,.2,1) both}\n.ref-head:before{content:\"\";position:absolute;inset:-60% auto -60% -35%;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.30),transparent);transform:rotate(18deg);animation:gs-shine 8s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-head:after{content:\"\";position:absolute;width:260px;height:260px;border-radius:50%;right:-100px;top:-150px;background:radial-gradient(circle,rgba(65,201,166,.24),transparent 68%);animation:gs-breathe 5s ease-in-out infinite;z-index:-1;pointer-events:none}\n.ref-kicker{animation:gs-fade .8s .12s both}\n.ref-dot{box-shadow:0 0 0 0 rgba(39,190,140,.7);animation:gs-pulse 2s infinite}\n.ref-head h1{animation:gs-rise .8s .12s both}\n.ref-head p{animation:gs-rise .8s .2s both}\n.ref-pills span{transition:transform .25s,box-shadow .25s,background .25s;animation:gs-rise .7s both}\n.ref-pills span:nth-child(2){animation-delay:.08s}.ref-pills span:nth-child(3){animation-delay:.16s}\n.ref-pills span:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(20,100,90,.16);background:#dff8ee}\n.ref-illustration{animation:gs-float 5s ease-in-out infinite}\n.ref-camera{transition:transform .3s,box-shadow .3s;box-shadow:0 12px 30px rgba(12,55,65,.10)}\n.ref-camera:hover{transform:translateY(-5px) rotate(-1deg);box-shadow:0 18px 36px rgba(12,55,65,.18)}\n.ref-face{animation:gs-camera-glow 3s ease-in-out infinite}\n.ref-gate{transition:transform .3s,box-shadow .3s;box-shadow:0 8px 20px rgba(12,55,65,.08)}\n.ref-gate:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 16px 28px rgba(12,55,65,.16)}\n.ref-gate svg path:nth-of-type(2){stroke-dasharray:8 5;animation:gs-gate-scan 4s linear infinite}\n.member-card{animation:gs-rise .55s both;transition:transform .25s,box-shadow .25s,border-color .25s}\n.member-card:nth-child(2){animation-delay:.07s}.member-card:nth-child(3){animation-delay:.14s}.member-card:nth-child(4){animation-delay:.21s}.member-card:nth-child(5){animation-delay:.28s}.member-card:nth-child(6){animation-delay:.35s}\n.member-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(17,90,80,.13);border-color:#8ed9c1}\n.member-avatar{transition:transform .25s,box-shadow .25s}\n.member-card:hover .member-avatar{transform:scale(1.08) rotate(-4deg);box-shadow:0 0 0 5px rgba(46,190,150,.12)}\n.member-count{background:linear-gradient(100deg,#dff8ef,#e8f3ff)!important;animation:gs-breathe 3s infinite}\n.enroll-guide{animation:gs-rise .65s both;transition:box-shadow .25s}.enroll-guide:hover{box-shadow:0 12px 28px rgba(17,90,80,.10)}\n.guide-steps>div{transition:transform .22s,background .22s}.guide-steps>div:hover{transform:translateX(5px);background:#effaf6}\n.guide-steps i{animation:gs-pulse-soft 3s infinite}\n.gs-live-clock{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:7px 12px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.16);color:inherit;font:700 11px/1.2 inherit;letter-spacing:.4px;backdrop-filter:blur(8px)}\n.gs-live-clock:before{content:\"\";width:7px;height:7px;border-radius:50%;background:#32d49b;box-shadow:0 0 0 4px rgba(50,212,155,.15);animation:gs-pulse 1.8s infinite}\n@keyframes gs-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}\n@keyframes gs-fade{from{opacity:0}to{opacity:1}}\n@keyframes gs-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}\n@keyframes gs-pulse{0%{box-shadow:0 0 0 0 rgba(39,190,140,.55)}70%{box-shadow:0 0 0 9px rgba(39,190,140,0)}100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}}\n@keyframes gs-pulse-soft{0%,100%{box-shadow:0 0 0 0 rgba(39,190,140,0)}50%{box-shadow:0 0 0 6px rgba(39,190,140,.12)}}\n@keyframes gs-breathe{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}\n@keyframes gs-shine{0%,65%,100%{left:-55%;opacity:0}72%{opacity:1}90%{left:120%;opacity:0}}\n@keyframes gs-camera-glow{0%,100%{filter:drop-shadow(0 0 0 rgba(35,190,145,0))}50%{filter:drop-shadow(0 0 9px rgba(35,190,145,.35))}}\n@keyframes gs-gate-scan{to{stroke-dashoffset:-52}}\n@media(prefers-reduced-motion:reduce){.ref-head,.ref-head:before,.ref-head:after,.ref-kicker,.ref-dot,.ref-head h1,.ref-head p,.ref-pills span,.ref-illustration,.ref-face,.ref-gate svg path,.member-card,.member-count,.enroll-guide,.guide-steps i{animation:none!important;transition:none!important}}\n</style>",
-        "storeOutMessages": true,
-        "passthru": true,
-        "resendOnRefresh": true,
-        "templateScope": "local",
-        "className": "",
-        "x": 250,
-        "y": 250,
-        "wires": [
-            []
-        ]
-    },
-    {
-        "id": "form_delete_member_v3",
-        "type": "ui-form",
-        "z": "tab_security_v2",
-        "name": "Form Hapus Anggota",
-        "group": "group_admin_form_v2",
-        "label": "Hapus anggota (foto dicadangkan)",
-        "order": 2,
-        "width": 5,
-        "height": 3,
-        "options": [
-            {
-                "label": "ID / NIM anggota yang dihapus",
-                "key": "id_anggota",
-                "type": "text",
-                "required": true,
-                "rows": null
-            }
-        ],
-        "formValue": {
-            "id_anggota": ""
-        },
-        "payload": "",
-        "submit": "Hapus Anggota",
-        "cancel": "Bersihkan",
-        "resetOnSubmit": true,
-        "topic": "topic",
-        "topicType": "msg",
-        "splitLayout": "",
-        "className": "security-clean-widget",
-        "x": 180,
-        "y": 220,
-        "wires": [
             [
-                "function_delete_member_v3"
+                "function_parse_monitor_v2"
             ]
         ]
     },
     {
-        "id": "function_delete_member_v3",
+        "id": "function_crud_admin_v4",
         "type": "function",
         "z": "tab_security_v2",
-        "name": "Validasi dan kirim permintaan hapus anggota",
-        "func": "const data = msg.payload || {};\nconst id = String(data.id_anggota || '').trim();\nif (!id) { node.warn('ID anggota wajib diisi.'); return null; }\nmsg.payload = JSON.stringify({ command: 'delete_member', id_anggota: id, requested_at: new Date().toISOString() });\nmsg.topic = 'gerbang/admin/delete';\nreturn [msg, { payload: 'Permintaan hapus anggota ' + id + ' dikirim ke Python. Foto dipindahkan ke folder cadangan (dataset/_trash), bukan dihapus permanen.' }];",
-        "outputs": 2,
-        "timeout": 0,
+        "name": "Proses CRUD Anggota & Kirim MQTT",
+        "func": "const req = msg.payload || {};\nconst action = req.action;\nconst data = req.data || {};\nlet members = flow.get('anggota_security') || [];\n\nfunction statePayload(infoMsg) {\n  if (infoMsg !== undefined) flow.set('admin_info_security', infoMsg);\n  return {\n    payload: {\n      kind: 'state',\n      members: members.map(x => ({\n        nama: x.nama,\n        id_anggota: x.id_anggota,\n        jabatan: x.jabatan || '',\n        no_hp: x.no_hp || '',\n        catatan: x.catatan || '',\n        foto_profil: x.foto_profil || '',\n        status: x.status || 'Terdaftar',\n        waktu: x.waktu || ''\n      })),\n      info: infoMsg !== undefined ? infoMsg : (flow.get('admin_info_security') || '')\n    }\n  };\n}\n\nif (action === 'sync') {\n  const st = statePayload();\n  return [null, st, st];\n}\n\nif (action === 'create') {\n  const nama = String(data.nama || '').trim();\n  const id = String(data.id_anggota || '').trim();\n  if (!nama || !id) return [null, statePayload('Nama dan ID Anggota wajib diisi.'), null];\n  if (members.some(x => x.id_anggota.toLowerCase() === id.toLowerCase())) {\n    return [null, statePayload('ID Anggota ' + id + ' sudah terdaftar.'), null];\n  }\n\n  const item = {\n    nama,\n    id_anggota: id,\n    jabatan: String(data.jabatan || '').trim(),\n    no_hp: String(data.no_hp || '').trim(),\n    catatan: String(data.catatan || '').trim(),\n    foto_profil: String(data.foto_profil || ''),\n    status: 'Permintaan dikirim',\n    waktu: new Date().toLocaleString('id-ID'),\n    ts: Date.now()\n  };\n  members.push(item);\n  flow.set('anggota_security', members);\n\n  const mqttMsg = {\n    topic: 'gerbang/admin/register',\n    payload: JSON.stringify({\n      command: 'register_member',\n      nama,\n      id_anggota: id,\n      requested_at: new Date().toISOString()\n    })\n  };\n  const st = statePayload('Permintaan pendaftaran untuk ' + nama + ' (' + id + ') dikirim ke Python.');\n  return [mqttMsg, st, st];\n}\n\nif (action === 'update') {\n  const id = String(data.id_anggota || '').trim();\n  const idx = members.findIndex(x => x.id_anggota.toLowerCase() === id.toLowerCase());\n  if (idx === -1) return null;\n\n  members[idx] = {\n    ...members[idx],\n    nama: String(data.nama || members[idx].nama).trim(),\n    jabatan: String(data.jabatan || '').trim(),\n    no_hp: String(data.no_hp || '').trim(),\n    catatan: String(data.catatan || '').trim(),\n    foto_profil: data.foto_profil !== undefined ? String(data.foto_profil || '') : (members[idx].foto_profil || ''),\n    waktu: new Date().toLocaleString('id-ID'),\n    ts: Date.now()\n  };\n  flow.set('anggota_security', members);\n  const st = statePayload('Biodata anggota ' + members[idx].nama + ' (' + id + ') diperbarui.');\n  return [null, st, st];\n}\n\nif (action === 'delete') {\n  const id = String(data.id_anggota || '').trim();\n  if (!id) return null;\n  members = members.filter(x => x.id_anggota.toLowerCase() !== id.toLowerCase());\n  flow.set('anggota_security', members);\n\n  const mqttMsg = {\n    topic: 'gerbang/admin/delete',\n    payload: JSON.stringify({\n      command: 'delete_member',\n      id_anggota: id,\n      requested_at: new Date().toISOString()\n    })\n  };\n  const st = statePayload('Permintaan hapus anggota ' + id + ' dikirim ke Python.');\n  return [mqttMsg, st, st];\n}\n\nreturn null;\n",
+        "outputs": 3,
+        "timeout": "",
         "noerr": 0,
         "initialize": "",
         "finalize": "",
         "libs": [],
-        "x": 480,
-        "y": 220,
+        "x": 520,
+        "y": 140,
         "wires": [
             [
                 "mqtt_register_out_v2"
             ],
             [
-                "text_admin_info_v2"
+                "template_admin_hero_v3"
+            ],
+            [
+                "template_monitor_hero_v3"
             ]
         ]
     }
