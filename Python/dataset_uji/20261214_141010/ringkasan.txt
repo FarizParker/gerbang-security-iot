@@ -1,0 +1,24 @@
+RINGKASAN UJI KAMERA
+============================================================
+Sampel pendaftaran per pose: {'front': 5, 'left': 5, 'right': 5, 'up': 5, 'down': 5}
+Patokan pose depan Anda: yaw 2.8, pitch 4.0
+
+Sudut yang TERCAPAI saat pendaftaran (min .. maks):
+  DEPAN  yaw  -33.9 ..   +4.9 | pitch   +1.7 ..  +10.4
+  KIRI   yaw  -63.2 ..  +44.6 | pitch  -26.0 ..  +13.0
+  KANAN  yaw  -54.9 ..  +56.8 | pitch  -25.1 ..  +13.6
+  ATAS   yaw  -36.0 ..  +30.2 | pitch   -4.3 ..  +30.9
+  BAWAH  yaw   -1.4 ..  +14.3 | pitch  -23.5 ..  +29.7
+
+Jarak pengenalan terhadap data Anda per sudut yaw (makin kecil makin mirip):
+  sudut             n    rata2    maks  diterima
+  kanan 25-40       1    0.201   0.201      100%
+  kanan 10-25       2    0.217   0.228      100%
+  depan +-10        6    0.101   0.134      100%
+  kiri 10-25        5    0.090   0.112      100%
+
+Seluruh sampel: n=14, rata2=0.121, persentil95=0.214, maks=0.228
+Threshold sekarang (FACE_DISTANCE_THRESHOLD) = 0.30.
+Jarak orang LAIN harus selalu di atas threshold; jarak ANDA di bawahnya.
+Jika jarak Anda sering di atas threshold, naikkan sedikit; jika jarak orang lain
+mendekati threshold, turunkan. Uji dengan teman sebelum mengubahnya.

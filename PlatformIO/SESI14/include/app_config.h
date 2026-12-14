@@ -19,7 +19,7 @@
 constexpr uint8_t LED_RED_PIN    = 25;
 constexpr uint8_t LED_YELLOW_PIN = 26;
 constexpr uint8_t LED_GREEN_PIN  = 27;
-constexpr uint8_t BUZZER_PIN     = 14;
+constexpr uint8_t BUZZER_PIN     = 33;
 
 // Topik MQTT yang dipakai paket Gerbang Security.
 constexpr char MQTT_COMMAND_TOPIC[] = "gerbang/esp32/command";

@@ -1,0 +1,19 @@
+{
+  "id_anggota": "uji01",
+  "nama": "Uji Coba",
+  "model": "Facenet512",
+  "dibuat": "2026-12-14 14:12:18",
+  "jumlah_sampel": 25,
+  "pose": {
+    "front": 5,
+    "left": 5,
+    "right": 5,
+    "up": 5,
+    "down": 5
+  },
+  "dilewati": [],
+  "yaw_pitch_patokan_depan": [
+    2.8,
+    4.0
+  ]
+}
