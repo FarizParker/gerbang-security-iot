@@ -18,6 +18,9 @@ Topic TAMBAHAN (baru, tidak mengganti yang lama):
   gerbang/admin/members          (keluar, retained) daftar anggota sesuai dataset
 
 Tombol di jendela kamera: Q = keluar, C = batalkan pendaftaran yang sedang berjalan.
+
+Pratinjau kamera untuk dashboard (di luar MQTT):
+  http://<ip-laptop>:8081/video     (MJPEG), /snapshot (JPEG), /health (JSON)
 """
 import json
 import queue
@@ -31,6 +34,7 @@ from config import *  # noqa: F401,F403  (nama lama: MQTT_HOST, TOPIC_PREFIX, CA
 from face_engine import (FaceDatabase, FaceEmbedder, IdentityVerifier, archive_member, cfgv, safe_id)
 from gesture_engine import GestureEngine
 from pipeline import CameraThread, FaceWorker
+from preview_server import PreviewServer
 
 WINDOW = "Gerbang Security - Face & Gesture"
 GREEN, RED, AMBER, WHITE = (30, 190, 130), (40, 60, 220), (0, 170, 255), (240, 240, 240)
@@ -151,12 +155,23 @@ def main():
     worker = FaceWorker(camera, embedder, database, verifier,
                         lambda suffix, payload, retain=False: publish(client, suffix, payload, retain))
     gesture_engine = None
+    preview = None
     try:
         camera.start()
         if not camera.ready_event.wait(10.0) or not camera.online:
             raise RuntimeError("Kamera tidak dapat dibuka. Periksa CAMERA_INDEX atau izin kamera.")
         worker.start()
         gesture_engine = GestureEngine()
+
+        # Pratinjau MJPEG untuk dashboard (port terpisah, tidak mengganggu MQTT/Node-RED).
+        if cfgv("PREVIEW_ENABLED", True):
+            try:
+                preview = PreviewServer(cfgv("PREVIEW_HOST", "0.0.0.0"), cfgv("PREVIEW_PORT", 8081),
+                                        cfgv("PREVIEW_FPS", 10), cfgv("PREVIEW_QUALITY", 70))
+                preview.start()
+            except OSError as exc:
+                preview = None
+                print(f"Pratinjau kamera tidak aktif (port {cfgv('PREVIEW_PORT', 8081)}): {exc}")
 
         def process_commands():
             while True:
@@ -203,9 +218,11 @@ def main():
         gesture, last_gesture, frame_n = "LOCKED", "LOCKED", 0
         gesture_fired = False
         last_action = {"THUMBS_UP": 0.0, "OPEN_PALM": 0.0}
+        gate_state = "Tertutup"          # status logis gerbang, dikirim ke dashboard
         disp_fps, t_prev, shown = 0.0, time.time(), 0
         every_n = max(1, int(cfgv("GESTURE_EVERY_N_FRAMES", 1)))
         show = bool(cfgv("SHOW_WINDOW", True))
+        window_seen = False
 
         while not stop_event.is_set():
             process_commands()
@@ -257,6 +274,7 @@ def main():
                                 "id_anggota": snap["member_id"], "face_status": "Dikenali",
                                 "gesture_status": "THUMBS_UP"})
                             client.publish(f"{TOPIC_PREFIX}/esp32/command", "ACCESS_GRANTED")
+                            gate_state = "Terbuka"
                             if float(cfgv("ESP32_RESET_AFTER", 0.0)) > 0:
                                 reset_at = now + float(cfgv("ESP32_RESET_AFTER", 0.0))
                         else:
@@ -265,6 +283,7 @@ def main():
                                 "id_anggota": snap["member_id"], "face_status": "Dikenali",
                                 "gesture_status": "OPEN_PALM"})
                             client.publish(f"{TOPIC_PREFIX}/esp32/command", "GATE_CLOSE")
+                            gate_state = "Tertutup"
                             reset_at = None
                         last_action[gesture] = now
                         gesture_fired = True
@@ -288,12 +307,14 @@ def main():
 
             if reset_at is not None and now >= reset_at:
                 client.publish(f"{TOPIC_PREFIX}/esp32/command", "GATE_CLOSE")
+                gate_state = "Tertutup"
                 reset_at = None
 
             if now - last_status >= 1:
                 publish(client, "python/status", {
                     "face_status": face_text(snap), "name": snap["nama"] or "", "gesture_status": gesture,
                     "camera_status": "ONLINE" if camera.online else "OFFLINE",
+                    "gate_status": gate_state,
                     "state": snap["state"], "id_anggota": snap["member_id"] or "",
                     "camera_fps": round(camera.fps, 1), "recognition_ms": round(snap["recog_ms"], 1)})
                 last_status = now
@@ -303,8 +324,11 @@ def main():
                 disp_fps = shown / (now - t_prev)
                 shown, t_prev = 0, now
 
-            if show:
+            if show or preview is not None:
                 draw_overlay(display, snap, camera, disp_fps, gesture)
+            if preview is not None:
+                preview.update(display)
+            if show:
                 cv2.imshow(WINDOW, display)
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord("q"):
@@ -312,14 +336,18 @@ def main():
                 if key == ord("c"):
                     worker.cancel_enrollment()
                 try:
-                    if cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) < 1:
-                        break                       # jendela ditutup dengan tombol X
+                    if cv2.getWindowProperty(WINDOW, cv2.WND_PROP_VISIBLE) >= 1:
+                        window_seen = True
+                    elif window_seen:
+                        break                   # jendela ditutup dengan tombol X
                 except cv2.error:
                     pass
             else:
                 time.sleep(0.001)
     finally:
         # Hentikan semua thread dengan benar.
+        if preview is not None:
+            preview.stop()
         worker.stop_event.set()
         if worker.is_alive():
             worker.join(timeout=5.0)

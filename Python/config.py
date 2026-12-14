@@ -72,3 +72,10 @@ SHOW_WINDOW = True
 SHOW_DEBUG = True                # tampilkan yaw/pitch/jarak/FPS di jendela kamera
 FLIP_YAW = False                 # ubah ke True jika "kiri/kanan" saat pendaftaran terasa terbalik
 FLIP_PITCH = False               # ubah ke True jika "atas/bawah" terbalik
+
+# ---------------- Pratinjau kamera di dashboard (MJPEG) ----------------
+PREVIEW_ENABLED = True
+PREVIEW_HOST = "0.0.0.0"         # 0.0.0.0 agar dashboard dari HP/LAN bisa membuka pratinjau
+PREVIEW_PORT = 8081              # alamat: http://<ip-laptop>:8081/video
+PREVIEW_FPS = 10                 # laju encode JPEG (hemat CPU); kamera tetap 30 fps di jendela
+PREVIEW_QUALITY = 70             # kualitas JPEG 30-95

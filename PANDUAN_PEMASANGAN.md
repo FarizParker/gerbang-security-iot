@@ -75,6 +75,7 @@ ESP32 berada di jaringan Wi-Fi, jadi broker harus bisa diakses dari luar laptop.
    - Di terminal akan muncul `MQTT terhubung` dan `[face] Model siap.`
    - Setelah siap, tulisan berubah menjadi **"Belum ada anggota"**. Lanjut ke langkah 5-8, lalu daftarkan anggota di bagian 7.
    - Tombol di jendela kamera: **Q** keluar, **C** batalkan pendaftaran yang sedang berjalan.
+   - Pratinjau kamera untuk dashboard aktif di `http://<ip-laptop>:8081/video` (server MJPEG ringan dari Python, terpisah dari MQTT).
 
 > Jika kamera tidak mau terbuka/hitam: ubah `CAMERA_BACKEND` di `config.py` menjadi `"msmf"` atau `"auto"`; ubah `CAMERA_FOURCC` menjadi `""`.
 
@@ -148,6 +149,7 @@ Hal baru: saat wajah **tidak dikenal**, Python sekarang mengirim `ACCESS_DENIED`
 - [ ] **Buka gerbang**: saat dikenali, jempol ke atas (tahan sekitar 0,2 detik) -> `ACCESS_GRANTED` di dashboard, LED hijau ESP32, dan jendela kamera menampilkan hint `THUMBS_UP: buka | OPEN_PALM: tutup`.
 - [ ] **Tutup gerbang**: saat masih dikenali, telapak terbuka menghadap kamera (tahan sekitar 0,3 detik) -> event `ACCESS_CLOSED` di dashboard, `GATE_CLOSE` terkirim, LED kuning ESP32.
 - [ ] **Tanpa wajah**: ruangan kosong -> status "Tidak ada wajah" dan TIDAK ada anomali.
+- [ ] **Pratinjau dashboard**: kartu kamera di header Admin/Monitoring menampilkan video langsung (bukan ilustrasi), label `● LIVE`, dan status gerbang terisi (`Tertutup • ESP32 belum terhubung` sebelum ESP32 online).
 - [ ] **MQTT**: `mosquitto_sub -t "gerbang/#" -v` menampilkan `python/status` tiap detik, `python/event`, `esp32/command`, `esp32/status`.
 - [ ] **Tutup program**: tekan Q; terminal menulis "Program berhenti." dan proses benar-benar selesai.
 
@@ -174,6 +176,7 @@ Baris debug di jendela kamera menampilkan `yaw`, `pitch`, `jarak`. **`jarak`** a
 | pip tidak menemukan `mediapipe==0.10.14` | Ganti baris itu menjadi `mediapipe==0.10.15` (atau 0.10.21). Kode memakai API `mp.solutions` yang sama. |
 | Error terkait `cv2` setelah instal | MediaPipe dapat membawa `opencv-contrib-python`. Jalankan `pip list`; bila ada keduanya dan bermasalah: `pip uninstall -y opencv-python opencv-contrib-python` lalu `pip install opencv-python==4.10.0.84`. |
 | Dashboard tidak menerima data | Periksa titik hijau node MQTT, IP broker, dan `mosquitto_sub`. |
+| Pratinjau kamera di dashboard kosong / "PRATINJAU OFFLINE" | Jalankan `python main_security.py` (server `:8081`), uji `http://127.0.0.1:8081/health`. Dari HP/LAN: buka port TCP 8081 di firewall, pastikan `PREVIEW_HOST="0.0.0.0"`. |
 | ESP32 tidak terhubung | `MQTT_HOST` harus IPv4 laptop; firewall port 1883; laptop dan ESP32 satu Wi-Fi. |
 
 ## 10. Batasan yang perlu Anda ketahui

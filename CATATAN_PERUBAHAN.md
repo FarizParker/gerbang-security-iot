@@ -75,6 +75,13 @@ Bukan setara Face ID, tanpa liveness/anti-spoofing; foto atau layar dapat menipu
 - Panduan pendaftaran dan tabel anggota diberi tinggi yang cukup, sehingga langkah ke-3 panduan serta header + baris tabel benar-benar tampil. Tabel Dashboard 2.0 membagi tinggi widget menjadi baris grid 38px per elemen; ini diatasi lewat CSS `grid-template-rows` + tinggi tabel yang dikunci.
 - Widget status Monitoring memakai kelas `gs-status-chip` (label kecil, nilai tebal) dan menampilkan teks awal `Belum ada data ESP32` sampai perangkat mengirim `gerbang/esp32/status`. Status gerbang terakhir disimpan di flow context `esp32_status_security` dan dikirim ulang bersama heartbeat `gerbang/python/status`.
 
+**Pratinjau kamera & status gerbang**
+- `Python/preview_server.py` (baru): server MJPEG ringan tanpa dependensi tambahan. Thread utama mengirim frame tampilan yang sudah dianotasi, satu thread kecil meng-encode JPEG sesuai `PREVIEW_FPS`; endpoint `/video`, `/snapshot`, `/health` di port 8081.
+- `Python/main_security.py`: menjalankan server pratinjau (opsional lewat `PREVIEW_ENABLED`), mengirim `gate_status` (`Tertutup`/`Terbuka`) di `gerbang/python/status`, dan tidak lagi langsung keluar bila jendela OpenCV sesaat belum terdeteksi terlihat.
+- `Node-RED/Gerbang-Security-Dashboard-2.0-V2.json`: kartu kamera di header Admin/Monitoring kini menampilkan pratinjau langsung dengan label `● LIVE` dan teks cadangan saat server mati; kartu ilustrasi `GATE STATUS` di samping kamera dihapus, sehingga status gerbang hanya tampil di widget **Status Gerbang / ESP32** pada panel **Status Anggota dan Perangkat** (halaman Monitoring).
+- `Python/config.py`: tambah `PREVIEW_ENABLED`, `PREVIEW_HOST`, `PREVIEW_PORT`, `PREVIEW_FPS`, `PREVIEW_QUALITY`.
+- Widget **Status Gerbang / ESP32** kini berupa kartu visual (bukan teks polos): ikon gerbang SVG dua daun yang membuka/menutup mengikuti status, warna hijau saat `Terbuka`, merah saat `Peringatan`, abu-abu saat menunggu data. Node tetap `text_monitor_gate_v2` (diganti tipe menjadi `ui-template`) supaya kabel dari `function_parse_monitor_v2` tidak berubah.
+
 **Broker MQTT untuk ESP32**
 - Mosquitto sebelumnya hanya mendengarkan `127.0.0.1`, sehingga ESP32 tidak pernah menerima `gerbang/esp32/command`. `mosquitto.conf` kini berisi `listener 1883 0.0.0.0` + `allow_anonymous true`, layanan dijalankan ulang, dan aturan firewall masuk TCP 1883 dibuat.
 - `PlatformIO/SESI14/include/secrets.h` diisi Wi-Fi lab dan `MQTT_HOST` = IPv4 LAN laptop. Berkas ini diabaikan git; jangan di-commit.

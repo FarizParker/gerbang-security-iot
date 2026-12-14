@@ -186,7 +186,7 @@ Broker: `127.0.0.1:1883` (Mosquitto). Prefix: `gerbang`.
 |---|---|---|
 | `gerbang/admin/register` | Node-RED -> Python | `{"command":"register_member","nama":"..","id_anggota":".."}` |
 | `gerbang/admin/register/status` | Python -> | `success`/`failed` (lama); baru: `in_progress`, `cancelled` |
-| `gerbang/python/status` | Python -> | tiap 1 detik: `face_status`, `name`, `gesture_status`, `camera_status`; baru: `state`, `id_anggota`, `camera_fps`, `recognition_ms` |
+| `gerbang/python/status` | Python -> | tiap 1 detik: `face_status`, `name`, `gesture_status`, `camera_status`, `gate_status`; baru: `state`, `id_anggota`, `camera_fps`, `recognition_ms` |
 | `gerbang/python/event` | Python -> | `ACCESS_GRANTED` / `ACCESS_CLOSED` / `ANOMALY_UNKNOWN_FACE` |
 | `gerbang/esp32/command` | Python -> ESP32 | teks: `ACCESS_GRANTED`, `ACCESS_DENIED` (baru), `GATE_CLOSE` (opsional / gestur telapak terbuka) |
 | `gerbang/esp32/status` | ESP32 -> | `{"device","esp32_status":"ONLINE","gate_status":".."}` (retained) |
@@ -200,6 +200,9 @@ Topic lama tidak diganti nama. Perubahan perilaku yang disengaja: `ACCESS_DENIED
 - Parser berbasis topic: kartu tidak lagi saling menimpa; gema perintah diabaikan.
 - Riwayat anomali hanya mencatat event nyata.
 - Tabel anggota sinkron dengan dataset Python (lewat `gerbang/admin/members`); progres pendaftaran ditampilkan.
+- Kartu kamera di header Admin/Monitoring menampilkan pratinjau MJPEG langsung dari Python (`http://<host>:8081/video`), dengan teks cadangan bila server belum aktif.
+- Status gerbang memakai `gerbang/esp32/status` (retained) bila ada; jika belum, memakai `gate_status` dari `gerbang/python/status` ditambah keterangan `ESP32 belum terhubung`.
+- Widget **Status Gerbang / ESP32** berbentuk kartu visual: ikon gerbang SVG dengan dua daun yang membuka/menutup sesuai status (`Terbuka` hijau, `Peringatan` merah, menunggu data abu-abu).
 - Form **Hapus Anggota** baru.
 - Divalidasi: struktur JSON dan kode function dijalankan di Node.js. Impor ke Node-RED Dashboard 2.0 sungguhan **belum** diuji.
 
@@ -215,6 +218,7 @@ Topic lama tidak diganti nama. Perubahan perilaku yang disengaja: `ACCESS_DENIED
 | Performa | `CAMERA_INDEX=0`, `CAMERA_WIDTH=640`, `CAMERA_HEIGHT=480`, `CAMERA_BACKEND="dshow"`, `CAMERA_FOURCC="MJPG"`, `FACE_DETECT_WIDTH=320`, `FACE_MESH_INTERVAL=0.10`, `TF_THREADS=2`, `GESTURE_EVERY_N_FRAMES=1` |
 | Gestur & akses | `GESTURE_STABLE_FRAMES=4`, `GESTURE_CLOSE_STABLE_FRAMES=6`, `GRANT_COOLDOWN=3.0`, `CLOSE_COOLDOWN=3.0`, `SEND_DENIED_TO_ESP32=True`, `DENIED_COOLDOWN=5.0`, `ESP32_RESET_AFTER=0.0` |
 | Tampilan | `SHOW_WINDOW=True`, `SHOW_DEBUG=True`, `FLIP_YAW=False`, `FLIP_PITCH=False` |
+| Pratinjau dashboard | `PREVIEW_ENABLED=True`, `PREVIEW_HOST="0.0.0.0"`, `PREVIEW_PORT=8081`, `PREVIEW_FPS=10`, `PREVIEW_QUALITY=70` |
 
 Semua parameter baru punya nilai bawaan di kode, sehingga `config.py` lama tetap kompatibel.
 
@@ -407,6 +411,7 @@ Status terkini: pengguna sudah menjalankan `git add .` dan `git status` dengan h
 | Pose atas/bawah sulit | Turunkan `ENROLL_PITCH_MIN` (mis. 8) |
 | FPS tampilan rendah | `GESTURE_EVERY_N_FRAMES=2`, `FACE_CHECK_INTERVAL=0.6`, `TF_THREADS=1`, tutup aplikasi berat |
 | Kamera hitam / tidak terbuka | `CAMERA_BACKEND="msmf"` atau `"auto"`, `CAMERA_FOURCC=""`, tutup Zoom/Teams |
+| Pratinjau kamera di dashboard kosong | Pastikan `main_security.py` berjalan (server `:8081`), buka `http://127.0.0.1:8081/health`; jika dashboard dibuka dari HP, buka port TCP 8081 di firewall dan gunakan `PREVIEW_HOST="0.0.0.0"` |
 | "Gambar kurang tajam" terus | Bersihkan lensa; turunkan `MIN_SHARPNESS` (mis. 8) |
 | Gerbang tidak menutup | `ESP32_RESET_AFTER=5.0` |
 | `ModuleNotFoundError` | Aktifkan venv: `.venv\Scripts\activate` |
