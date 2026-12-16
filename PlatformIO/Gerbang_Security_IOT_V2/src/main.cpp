@@ -1,26 +1,29 @@
-
 #include <Arduino.h>
 #include "app_config.h"
 #include "wifi_manager.h"
 #include "mqtt_manager.h"
 
 // =====================================
-// PENGATURAN POLA BUZZER
+// PENGATURAN BUZZER
 // =====================================
 
 unsigned long buzzerTimer = 0;
 
 bool buzzerActive = false;
+bool returnToStandby = false;
+
 uint8_t patternStep = 0;
 uint8_t patternLength = 0;
 
-// Pola buka: 2 kali bunyi
+const uint16_t* currentPattern = nullptr;
+
+// Pola gerbang dibuka: 2 kali
 const uint16_t openPattern[] = {
   100, 100,
   100
 };
 
-// Pola tutup: 1 kali bunyi
+// Pola gerbang ditutup: 1 kali
 const uint16_t closePattern[] = {
   150
 };
@@ -32,8 +35,6 @@ const uint16_t anomalyPattern[] = {
   80, 70,
   800
 };
-
-const uint16_t* currentPattern = nullptr;
 
 // =====================================
 // MENGATUR LED
@@ -72,8 +73,8 @@ void startBuzzerPattern(const uint16_t* pattern, uint8_t length) {
   patternStep = 0;
 
   buzzerActive = true;
-  digitalWrite(BUZZER_PIN, HIGH);
 
+  digitalWrite(BUZZER_PIN, HIGH);
   buzzerTimer = millis();
 }
 
@@ -91,13 +92,29 @@ void updateBuzzer() {
   buzzerTimer = millis();
   patternStep++;
 
+  // Jika pola buzzer sudah selesai
   if (patternStep >= patternLength) {
+
     stopBuzzer();
+
+    // Jika sebelumnya terjadi anomali
+    if (returnToStandby) {
+
+      returnToStandby = false;
+
+      // LED kembali ke mode standby
+      setIndicators(false, true, false);
+
+      mqttPublishStatus("WAITING");
+
+      Serial.println("ANOMALI SELESAI");
+      Serial.println("Kembali ke mode STANDBY");
+    }
+
     return;
   }
 
-  // Langkah genap = ON
-  // Langkah ganjil = OFF
+  // Mengatur ON dan OFF buzzer
   if (patternStep % 2 == 0) {
     digitalWrite(BUZZER_PIN, HIGH);
   } else {
@@ -113,6 +130,10 @@ void applyCommand(const String& command) {
 
   stopBuzzer();
 
+  // Reset status kembali standby
+  returnToStandby = false;
+
+  // GERBANG DIBUKA
   if (command == "ACCESS_GRANTED" || command == "GATE_OPEN") {
 
     setIndicators(false, false, true);
@@ -125,8 +146,10 @@ void applyCommand(const String& command) {
     mqttPublishStatus("OPEN");
 
     Serial.println("GERBANG OPEN - Buzzer 2 kali");
+  }
 
-  } else if (command == "GATE_CLOSE" || command == "CLOSE") {
+  // GERBANG DITUTUP
+  else if (command == "GATE_CLOSE" || command == "CLOSE") {
 
     setIndicators(false, true, false);
 
@@ -138,10 +161,15 @@ void applyCommand(const String& command) {
     mqttPublishStatus("CLOSED");
 
     Serial.println("GERBANG CLOSED - Buzzer 1 kali");
+  }
 
-  } else if (command == "ACCESS_DENIED" || command == "ANOMALY") {
+  // ANOMALI TERDETEKSI
+  else if (command == "ACCESS_DENIED" || command == "ANOMALY") {
 
     setIndicators(true, false, false);
+
+    // Aktifkan otomatis kembali ke standby
+    returnToStandby = true;
 
     startBuzzerPattern(
       anomalyPattern,
@@ -150,15 +178,19 @@ void applyCommand(const String& command) {
 
     mqttPublishStatus("ALERT");
 
-    Serial.println("ANOMALI - 3 bunyi cepat + 1 bunyi panjang");
+    Serial.println("ANOMALI TERDETEKSI");
+    Serial.println("LED MERAH AKTIF");
+    Serial.println("BUZZER 3 KALI CEPAT + 1 KALI PANJANG");
+  }
 
-  } else {
+  // MODE STANDBY
+  else {
 
     setIndicators(false, true, false);
 
     mqttPublishStatus("WAITING");
 
-    Serial.println("STATUS GERBANG: WAITING");
+    Serial.println("STATUS GERBANG: STANDBY");
   }
 }
 
@@ -199,6 +231,7 @@ void setup() {
 
   stopBuzzer();
 
+  // Awal sistem: STANDBY
   setIndicators(false, true, false);
 
   Serial.println();
@@ -206,6 +239,8 @@ void setup() {
 
   Serial.print("Mode perangkat: ");
   Serial.println(APP_DEVICE_NAME);
+
+  Serial.println("STATUS: STANDBY");
 
   wifiSetup();
   mqttSetup();
